@@ -4,7 +4,7 @@ Trainingsplaner für zu Hause: 88 Übungen mit einfachen Anleitungen, eigene Pl�
 Pausen- und Haltetimer, Bewertung der Belastung nach dem Training, Muskel-Heatmap mit 8 Stufen und ein
 Trainingstagebuch, auch für Ausdauer und Training außerhalb der App.
 
-**App öffnen:** https://dieckbout.github.io/heimtraining/
+**App öffnen:** https://dieckbout.github.io/Heimtraining/
 
 ## Auf dem Android-Handy installieren
 
