@@ -1,0 +1,16 @@
+{
+  "name": "heimtraining",
+  "private": true,
+  "type": "module",
+  "description": "Heimtraining – Trainingsplaner für zu Hause (PWA)",
+  "scripts": {
+    "build": "node build.mjs",
+    "fonts": "python3 tools/fonts.py node_modules",
+    "icons": "python3 tools/icons.py"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^5.0.0",
+    "@fontsource/barlow-condensed": "^5.0.0",
+    "html-minifier-terser": "^7.2.0"
+  }
+}

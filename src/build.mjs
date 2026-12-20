@@ -1,0 +1,70 @@
+// Baut die App aus src/ nach docs/ (GitHub Pages) und eine Fassung für Claude.
+// Aufruf: node src/build.mjs [ordner-für-die-claude-fassung]
+// Braucht: npm i html-minifier-terser (siehe src/package.json)
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+
+const SRC = path.dirname(new URL(import.meta.url).pathname);
+const ROOT = path.resolve(SRC, '..');
+const OUT = path.join(ROOT, 'docs');
+const CLAUDE_OUT = process.argv[2] ? path.resolve(process.argv[2]) : null;
+const require = createRequire(path.join(SRC, 'package.json'));
+let minify;
+try { ({ minify } = require('html-minifier-terser')); } catch (e) {
+  ({ minify } = createRequire('/home/claude/tools/package.json')('html-minifier-terser'));
+}
+
+const FONTS = JSON.parse(fs.readFileSync(path.join(SRC, 'fonts.json'), 'utf8'));
+const PRELOAD = (process.env.PRELOAD ?? 'barlow-400,barlow-condensed-700').split(',').filter(Boolean)
+  .map(f => `<link rel="preload" href="fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
+
+function prepare(pwa) {
+  let h = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
+    .replaceAll('%CORE%', FONTS.core).replaceAll('%EXT%', FONTS.ext)
+    .replace('<!--preload-->', PRELOAD);
+  h = pwa ? h.replace(/<!--\/?pwa-->\n?/g, '') : h.replace(/<!--pwa-->[\s\S]*?<!--\/pwa-->\n?/, '');
+  if (pwa) h = h.replace(/<meta name="claude:search"[^>]*>\n?/, '') // nur für die Suche in Claude
+    .replace(/\/\*<claude>\*\/[\s\S]*?\/\*<\/claude>\*\//g, '')  // Teile, die nur in Claude laufen
+    .replace(/\/\*<pwa>([\s\S]*?)<\/pwa>\*\//g, '$1');
+  // Alle Stilblöcke in der Reihenfolge des Dokuments in einen einzigen Block im Kopf ziehen
+  const css = [];
+  h = h.replace(/<style>([\s\S]*?)<\/style>\n?/g, (m, c) => { css.push(c); return ''; });
+  return h.replace('</head>', `<style>${css.join('\n')}</style>\n</head>`);
+}
+
+const MIN = {
+  collapseWhitespace: true, removeComments: true, minifyCSS: { level: 1 },
+  minifyJS: { compress: { passes: 2 }, mangle: true, format: { comments: false } },
+};
+
+const write = (f, data) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
+const size = f => fs.statSync(f).size;
+
+// 1. Fassung für GitHub Pages
+// Zeilenumbrüche, die nur der Lesbarkeit der HTML-Vorlagen im Quelltext dienen, entfernen
+const tidy = h => h.replace(/(>|\})\\n\s*(<|\$\{)/g, '$1$2');
+const html = tidy(await minify(prepare(true), MIN));
+write(path.join(OUT, 'index.html'), html);
+fs.copyFileSync(path.join(SRC, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest'));
+write(path.join(OUT, '.nojekyll'), '');
+
+// 2. Service Worker mit allen Dateien, die offline da sein müssen
+const core = ['index.html', 'manifest.webmanifest',
+  ...fs.readdirSync(path.join(OUT, 'fonts')).filter(f => f.endsWith('.woff2') && !f.includes('-ext')).map(f => 'fonts/' + f),
+  ...['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'shortcut-add-96.png'].map(f => 'icons/' + f)];
+const hash = crypto.createHash('sha256');
+core.forEach(f => hash.update(f).update(fs.readFileSync(path.join(OUT, f))));
+const version = hash.digest('hex').slice(0, 12);
+write(path.join(OUT, 'sw.js'), fs.readFileSync(path.join(SRC, 'sw.template.js'), 'utf8')
+  .replace('%VERSION%', version).replace('%FILES%', JSON.stringify(['./', ...core])));
+console.log('docs/ fertig, Version', version, '| index.html', size(path.join(OUT, 'index.html')), 'Bytes');
+
+// 3. Fassung für Claude (ohne Manifest und Service Worker, Daten im Claude-Konto)
+if (CLAUDE_OUT) {
+  write(path.join(CLAUDE_OUT, 'index.html'), tidy(await minify(prepare(false), MIN)));
+  fs.mkdirSync(path.join(CLAUDE_OUT, 'fonts'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(OUT, 'fonts'))) fs.copyFileSync(path.join(OUT, 'fonts', f), path.join(CLAUDE_OUT, 'fonts', f));
+  console.log('Claude-Fassung in', CLAUDE_OUT, '| index.html', size(path.join(CLAUDE_OUT, 'index.html')), 'Bytes');
+}
