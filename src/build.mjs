@@ -70,7 +70,7 @@ if (fs.existsSync(path.dirname(AND))) {
   fs.rmSync(www, { recursive: true, force: true });
   write(path.join(www, 'index.html'), tidy(await minify(prepare('native'), MIN)));
   fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
-  for (const f of fs.readdirSync(path.join(OUT, 'fonts'))) if (f.endsWith('.woff2')) fs.copyFileSync(path.join(OUT, 'fonts', f), path.join(www, 'fonts', f));
+  for (const f of fs.readdirSync(path.join(OUT, 'fonts'))) fs.copyFileSync(path.join(OUT, 'fonts', f), path.join(www, 'fonts', f));
   // Formen der Figur aus derselben Quelle wie in der App (FF vorne, FB hinten; gespiegelte Hälften schon ausgerechnet)
   const src = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   const a = src.indexOf('const mir='), b = src.indexOf('function fig(');

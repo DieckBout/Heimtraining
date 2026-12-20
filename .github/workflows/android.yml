@@ -73,7 +73,7 @@ jobs:
                   print('B64 ' + s[i:i + 4000])
               print('=== ENDE')
           PY
-          for f in shots/*.txt; do echo "=== TEXT $f"; cat "$f"; echo "=== ENDE"; done
+          for f in shots/*.txt; do [ -f "$f" ] || continue; echo "=== TEXT $f"; cat "$f"; echo "=== ENDE"; done
 
       - name: Als Download bereitstellen
         if: github.ref == 'refs/heads/main'
