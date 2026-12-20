@@ -242,8 +242,10 @@ final class WidgetRenderer {
 
         RectF body = new RectF(r.left, r.top + hh + 6 * u, r.right, r.bottom);
         float figW = Math.min(body.height() * 246f / 220f, body.width() * 0.46f);
-        figure(c, lv, new RectF(body.left, body.top, body.left + figW, body.bottom));
-        grid(c, w, today, new RectF(body.left + figW + 10 * u, body.top, body.right, body.bottom));
+        // Raster rechtsbündig, die Figur mittig im Platz links davon
+        float gridLeft = grid(c, w, today, new RectF(body.left + figW + 10 * u, body.top, body.right, body.bottom));
+        float free = gridLeft - 10 * u - body.left, fx = body.left + Math.max(0, (free - figW) / 2);
+        figure(c, lv, new RectF(fx, body.top, fx + figW, body.bottom));
     }
 
     private void figure(Canvas c, int[] lv, RectF r) {
@@ -288,7 +290,8 @@ final class WidgetRenderer {
     }
 
     /** Vier Wochen: vorletzte, letzte, diese, nächste. Gefüllt trainiert, Ring geplant, grauer Ring ausgelassen. */
-    private void grid(Canvas c, WidgetData w, LocalDate today, RectF r) {
+    /** Gibt die linke Kante des gezeichneten Rasters zurück */
+    private float grid(Canvas c, WidgetData w, LocalDate today, RectF r) {
         LocalDate mon = today.minusDays(today.getDayOfWeek().getValue() - 1), first = mon.minusDays(14);
         float headH = sp(16), g = 3 * u;
         font(regular, 11, SOFT);
@@ -335,6 +338,7 @@ final class WidgetRenderer {
                 }
             }
         }
+        return x0;
     }
 
     /** Gewicht der letzten 30 Tage */

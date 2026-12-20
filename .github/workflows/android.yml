@@ -89,7 +89,3 @@ jobs:
           else
             gh release create app Heimtraining.apk --title "Heimtraining für Android" --notes "$NOTES" --latest
           fi
-
-      - name: Alten Testzweig entfernen
-        if: github.ref == 'refs/heads/main'
-        run: git push origin --delete probe-ci || true
