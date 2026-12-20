@@ -61,9 +61,10 @@ write(path.join(OUT, 'sw.js'), fs.readFileSync(path.join(SRC, 'sw.template.js'),
   .replace('%VERSION%', version).replace('%FILES%', JSON.stringify(['./', ...core])));
 console.log('docs/ fertig, Version', version, '| index.html', size(path.join(OUT, 'index.html')), 'Bytes');
 
-// 3. Fassung für Claude (ohne Manifest und Service Worker, Daten im Claude-Konto)
+// 3. Fassung für Claude (ohne Manifest und Service Worker, Daten im Claude-Konto, nicht verkleinert)
 if (CLAUDE_OUT) {
-  write(path.join(CLAUDE_OUT, 'index.html'), tidy(await minify(prepare(false), MIN)));
+  // lesbar lassen: diese Fassung wird in Claude weiterbearbeitet
+  write(path.join(CLAUDE_OUT, 'index.html'), prepare(false));
   fs.mkdirSync(path.join(CLAUDE_OUT, 'fonts'), { recursive: true });
   for (const f of fs.readdirSync(path.join(OUT, 'fonts'))) fs.copyFileSync(path.join(OUT, 'fonts', f), path.join(CLAUDE_OUT, 'fonts', f));
   console.log('Claude-Fassung in', CLAUDE_OUT, '| index.html', size(path.join(CLAUDE_OUT, 'index.html')), 'Bytes');

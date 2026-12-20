@@ -834,12 +834,13 @@ function rLog(){
   rDat();
 }
 let INST=null,PERS=null;
-const CANSHARE=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]}))}catch(e){return false}})();
+const INCLAUDE=!!(window.claude&&window.claude.use);let DLNS=null;  /* In Claude laufen Downloads über die Plattform, Teilen ist dort gesperrt */
+const CANSHARE=!INCLAUDE&&(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]}))}catch(e){return false}})();
 function rDat(){
   const n=D.plans.length,m=D.logs.length;
   const where=D.mode==='db'?'Pläne und Verlauf liegen in deinem Claude-Konto.':D.mode==='local'?'Pläne und Verlauf liegen nur auf diesem Gerät'+(PERS?' und sind vor dem automatischen Aufräumen des Browsers geschützt':'')+'. Speichere ab und zu eine Sicherung, vor allem vor einem Handywechsel.':D.mode==='mem'?'Speichern ist hier gerade nicht möglich.':'Speicher wird verbunden …';
   setH('#dat',`<p>${where}</p><p><b>${n} ${n===1?'Plan':'Pläne'} · ${m} ${m===1?'Training':'Trainings'}</b></p>
-  <div class="tb"><button class="btn" data-act="exp">${ic('i-dl')}Sicherung speichern</button>${CANSHARE?`<button class="btn" data-act="share">${ic('i-share')}Sicherung teilen</button>`:''}<button class="btn" data-act="imp">${ic('i-ul')}Sicherung laden</button>${INST?`<button class="btn pri" data-act="inst">${ic('i-plus')}Als App installieren</button>`:''}</div>`);
+  <div class="tb">${!INCLAUDE||DLNS?`<button class="btn" data-act="exp">${ic('i-dl')}Sicherung speichern</button>`:''}${CANSHARE?`<button class="btn" data-act="share">${ic('i-share')}Sicherung teilen</button>`:''}<button class="btn" data-act="imp">${ic('i-ul')}Sicherung laden</button>${INST?`<button class="btn pri" data-act="inst">${ic('i-plus')}Als App installieren</button>`:''}</div>`);
 }
 
 /* ---------- Sheets ---------- */
@@ -1147,7 +1148,8 @@ const ACT={
   'w-save':()=>{const w=S.wo,end=w.t1||Date.now();store.saveLog({id:uid(),kind:'app',plan:w.name,planId:w.pid||'',start:w.t0,end,dur:Math.round((end-w.t0)/1000),rate:clean(S.rt?S.rt.rate:{}),items:aggW(w).filter(x=>x.done>0).map(({b,...x})=>x)});closeWo();go('home');snack('Training gespeichert, die Belastung ist aktualisiert.')},
   'w-discard':()=>{const o=S.wo,had=o.done.some(x=>x);closeWo();if(had)snack('Training verworfen.',()=>{S.wo=o;showWo()})},
   logmore:()=>{LOGN+=50;rLog()},
-  exp:()=>{try{const f=expFile(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);snack('Sicherung wird gespeichert: '+f.name)}catch(e){snack('Die Sicherung konnte nicht gespeichert werden.')}},
+  exp:()=>{if(INCLAUDE){if(!DLNS)return;const f=expFile();DLNS.save({filename:f.name,data:f}).then(()=>snack('Sicherung gespeichert: '+f.name),e=>{const c=e&&e.code;if(c==='declined')return;snack(c==='host_unavailable'?'Die Claude-App kann hier keine Dateien speichern. Öffne Heimtraining dafür im Browser.':'Die Sicherung konnte nicht gespeichert werden.')});return}
+    try{const f=expFile(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);snack('Sicherung wird gespeichert: '+f.name)}catch(e){snack('Die Sicherung konnte nicht gespeichert werden.')}},
   share:()=>{let f;try{f=expFile()}catch(e){return}navigator.share({files:[f],title:'Heimtraining-Sicherung'}).catch(e=>{if(!e||e.name!=='AbortError')snack('Teilen hat nicht geklappt.')})},
   imp:()=>{const i=$('#imp-file');i.value='';i.click()},
   impok:()=>{const x=S.imp;if(!x)return;x.plans.forEach(p=>upsert(D.plans,p));x.logs.forEach(l=>upsert(D.logs,l));
@@ -1194,6 +1196,7 @@ addEventListener('storage',e=>{if(e.key!=='ht.data'||D.mode!=='local')return;con
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;render()});
 addEventListener('appinstalled',()=>{INST=null;render()});
 if(PWA&&TOP&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(INCLAUDE)window.claude.use('downloads').then(x=>{DLNS=x||null;render()},()=>{});
 function boot(d){
   d=d||{};
   if(['home','ex','plans','log'].includes(d.view))S.view=d.view;

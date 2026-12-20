@@ -1,5 +1,5 @@
 /* Service Worker: hält die App offline bereit. Die Version ändert sich bei jedem Build automatisch. */
-const V = 'ht-9c87147a959d';
+const V = 'ht-d0790e3a6e55';
 const FILES = ["./","index.html","manifest.webmanifest","fonts/barlow-400.woff2","fonts/barlow-600.woff2","fonts/barlow-700.woff2","fonts/barlow-condensed-700.woff2","icons/icon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/shortcut-add-96.png"];
 
 self.addEventListener('install', e => {
