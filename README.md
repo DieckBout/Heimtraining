@@ -16,8 +16,8 @@ Heimtraining gibt es als **Android-App mit Widget** und als Web-App für den Bro
 1. Den Link oben auf dem Handy öffnen. Chrome lädt die Datei `Heimtraining.apk` herunter.
 2. Auf die fertige Datei tippen (oder in der App **Dateien** unter **Downloads**).
 3. Fragt Android nach der Erlaubnis, Apps aus dieser Quelle zu installieren: **Einstellungen** antippen,
-   **Dieser Quelle vertrauen** einschalten, zurück, **Installieren**.
-4. Falls Google Play Protect warnt, dass die App unbekannt ist: **Weitere Details** → **Trotzdem installieren**.
+   den Schalter für diese Quelle (meist **Aus dieser Quelle zulassen**) einschalten, zurück, **Installieren**.
+4. Falls Google Play Protect warnt, dass die App unbekannt ist: die Details aufklappen und **Trotzdem installieren** wählen.
    Heimtraining braucht keine Berechtigungen außer Vibration und dem Start nach dem Einschalten (fürs Widget).
 
 ### Widget hinzufügen
