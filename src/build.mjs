@@ -33,7 +33,17 @@ function prepare(mode) {
   // Alle Stilblöcke in der Reihenfolge des Dokuments in einen einzigen Block im Kopf ziehen
   const css = [];
   h = h.replace(/<style>([\s\S]*?)<\/style>\n?/g, (m, c) => { css.push(c); return ''; });
-  return h.replace('</head>', `<style>${css.join('\n')}</style>\n</head>`);
+  return h.replace('</head>', `<style>${lightDark(css.join('\n'))}</style>\n</head>`);
+}
+
+// light-dark() kennen erst Chrome und WebView ab Version 123. Für ältere Fassungen: helle und dunkle Werte
+// der Variablen als Rückfall, bei einzelnen Eigenschaften die helle Farbe davor.
+function lightDark(css) {
+  const HEX = '(#[0-9a-fA-F]{3,8})', L = [], D = [];
+  for (const m of css.matchAll(new RegExp(`(--[\\w-]+):light-dark\\(${HEX},${HEX}\\)`, 'g'))) { L.push(`${m[1]}:${m[2]}`); D.push(`${m[1]}:${m[3]}`); }
+  css = css.replace(new RegExp(`([{;]\\s*)((?!--)[a-z-]+):light-dark\\(${HEX},${HEX}\\)`, 'g'), '$1$2:$3;$2:light-dark($3,$4)');
+  const l = L.join(';'), d = D.join(';');
+  return css + `\n@supports not (color:light-dark(#000,#fff)){:root{${l}}@media (prefers-color-scheme:dark){:root{${d}}}:root[data-theme=light]{${l}}:root[data-theme=dark]{${d}}}`;
 }
 
 const MIN = {

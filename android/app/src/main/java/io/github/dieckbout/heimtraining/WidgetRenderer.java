@@ -220,20 +220,21 @@ final class WidgetRenderer {
         int top = 0;
         for (int i = 1; i < 14; i++) if (lv[i] > lv[top]) top = i;
         float hh = sp(18);
-        // Kopfzeile: stärkste Belastung links, nächstes Training rechts
+        boolean narrow = r.width() < 250 * u;
+        // Kopfzeile: stärkste Belastung links, nächstes Training rechts (schmal: kürzer)
         String right;
         if (!w.fromApp) right = "";
         else {
             LocalDate n = w.next(today);
-            if (n == null) right = w.state(today, today) == WidgetData.DONE ? "Heute erledigt" : "Nichts geplant";
+            if (n == null) right = w.state(today, today) == WidgetData.DONE ? (narrow ? "Erledigt" : "Heute erledigt") : "Nichts geplant";
             else {
-                String name = w.planName(n);
-                right = (n.equals(today) ? "Heute" : WDL[n.getDayOfWeek().getValue() - 1]) + (name.isEmpty() ? "" : ": " + name);
+                String name = narrow ? "" : w.planName(n);
+                right = (narrow ? "Nächstes: " : "") + (n.equals(today) ? "Heute" : WDL[n.getDayOfWeek().getValue() - 1]) + (name.isEmpty() ? "" : ": " + name);
             }
         }
         font(regular, 12, SOFT);
         float rw = right.isEmpty() ? 0 : Math.min(text.measureText(right), r.width() * 0.5f);
-        String left = !w.fromApp ? "Öffne Heimtraining einmal" : lv[top] > 0 ? NAMES[top] + " · Stufe " + lv[top] : "Alles erholt";
+        String left = !w.fromApp ? "Öffne Heimtraining" : lv[top] > 0 ? NAMES[top] + (narrow ? " " : " · Stufe ") + lv[top] : "Alles erholt";
         font(bold, 13, INK);
         say(c, left, r.left, r.top + sp(13), r.width() - rw - 10 * u, Paint.Align.LEFT);
         font(regular, 12, SOFT);
@@ -342,7 +343,7 @@ final class WidgetRenderer {
         List<WidgetData.Weight> pts = new ArrayList<>();
         for (Map.Entry<LocalDate, WidgetData.Weight> e : w.weights.subMap(from, true, today, true).entrySet()) pts.add(e.getValue());
         font(bold, 13, INK);
-        say(c, "Gewicht · 30 Tage", r.left, r.top + sp(13), r.width() * 0.6f, Paint.Align.LEFT);
+        say(c, r.width() < 230 * u ? "Gewicht" : "Gewicht · 30 Tage", r.left, r.top + sp(13), r.width() * 0.6f, Paint.Align.LEFT);
         if (pts.size() > 1) {
             double dd = pts.get(pts.size() - 1).kg - pts.get(0).kg;
             String delta = (dd > 0.004 ? "+" : dd < -0.004 ? "−" : "±") + WidgetData.kg(Math.abs(dd)) + " kg";

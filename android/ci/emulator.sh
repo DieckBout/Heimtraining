@@ -16,17 +16,18 @@ adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
 shot 01-start 8
 
-# 2. Gewicht über den Aufruf aus dem Widget eintragen (Ziffernblock, Enter speichert)
+# 2. Gewicht über den Aufruf aus dem Widget eintragen (Ziffernblock öffnet sich, Enter speichert)
 adb shell am start -W -n $PKG/.MainActivity --es open gewicht-neu
-sleep 3
-shot 02-eingabe 1
+shot 02-eingabe 4
 adb shell input text "82.35"
+sleep 1
 adb shell input keyevent 66
 shot 03-gewicht 3
 
-# 3. Widget mit Beispieldaten in drei Größen
-adb shell am start -W -n $PKG/.PreviewActivity --ez sample true
+# 3. Widget mit Beispieldaten in drei Größen; das erste als Vorschaubild sichern
+adb shell am start -W -n $PKG/.PreviewActivity --ez sample true --ez export true
 shot 04-widget 4
+adb exec-out run-as $PKG cat files/widget_preview.png > shots/widget_preview.bin
 
 # 4. Im Widget zweimal +, dann Speichern
 adb shell am start -W -n $PKG/.PreviewActivity --es click plus --ei times 2
@@ -48,6 +49,13 @@ adb shell input keyevent 4
 sleep 1
 adb shell am start -W -n $PKG/.MainActivity
 shot 09-start 3
+
+# 8. Dunkles Design des Handys
+adb shell cmd uimode night yes
+sleep 3
+adb shell am start -W -n $PKG/.MainActivity --es open gewicht
+shot 10-dunkel 6
+adb shell cmd uimode night no
 
 adb logcat -d -v brief AndroidRuntime:E chromium:W Console:V '*:S' > shots/logcat.txt 2>&1
 adb logcat -d -v brief | grep -iE "heimtraining|FATAL|Exception|chromium" | tail -200 > shots/logcat-all.txt 2>&1

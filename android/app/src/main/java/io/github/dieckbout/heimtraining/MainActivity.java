@@ -15,6 +15,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -304,6 +305,16 @@ public class MainActivity extends Activity {
                 if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
+        }
+
+        /** Tastatur zeigen, wenn die App die Eingabe ohne Tippen öffnet (z. B. vom Widget aus) */
+        @JavascriptInterface
+        public void keyboard() {
+            web.postDelayed(() -> {
+                web.requestFocus();
+                InputMethodManager imm = getSystemService(InputMethodManager.class);
+                if (imm != null) imm.showSoftInput(web, InputMethodManager.SHOW_IMPLICIT);
+            }, 150);
         }
 
         /** Leisten passend zur Ansicht: dunkel im Training */

@@ -981,7 +981,7 @@ function openWt(id){
   <p class="hint" id="wt-hint"></p>
   <label class="lbl" for="wt-date">Datum</label><input class="inp" type="date" id="wt-date" value="${o?o.d:today}" max="${today}">
   <div class="foot">${o?`<button class="btn" data-act="wtdel">${ic('i-trash')}Löschen</button>`:''}<button class="btn pri" data-act="wtsave">${ic('i-check')}<span id="wt-ok">Speichern</span></button></div>`);
-  wtHint();const i=$('#wt-kg');if(i){i.focus({preventScroll:true});i.select()}
+  wtHint();const i=$('#wt-kg');if(i){i.focus({preventScroll:true});i.select();if(NAT&&NAT.keyboard)try{NAT.keyboard()}catch(e){}}
 }
 function wtHint(msg){
   const h=$('#wt-hint'),x=S.wt;if(!h||!x)return;

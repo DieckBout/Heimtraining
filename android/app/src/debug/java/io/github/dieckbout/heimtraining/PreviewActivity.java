@@ -2,6 +2,8 @@ package io.github.dieckbout.heimtraining;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +15,10 @@ import android.widget.TextView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 import java.time.LocalDate;
 
@@ -27,6 +33,8 @@ public class PreviewActivity extends Activity {
         box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setBackgroundColor(0xFF5B6B7C);
+        sv.setDefaultFocusHighlightEnabled(false);
+        box.setDefaultFocusHighlightEnabled(false);
         sv.addView(box);
         setContentView(sv);
         handle(getIntent());
@@ -46,7 +54,24 @@ public class PreviewActivity extends Activity {
             int n = Math.max(1, i.getIntExtra("times", 1));
             for (int k = 0; k < n; k++) sendBroadcast(new Intent(this, WidgetProvider.class).setAction(a));
         }
-        new Handler(Looper.getMainLooper()).postDelayed(this::show, click != null ? 1200 : 100);
+        boolean export = i.getBooleanExtra("export", false);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            show();
+            if (export) box.postDelayed(this::export, 500);
+        }, click != null ? 1200 : 100);
+    }
+
+    /** Erstes Widget als PNG speichern: Vorschaubild für die Widget-Auswahl */
+    private void export() {
+        View v = box.getChildAt(1);
+        if (v == null || v.getWidth() == 0) return;
+        Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+        v.draw(new Canvas(b));
+        File f = new File(getFilesDir(), "widget_preview.png");
+        try (FileOutputStream out = new FileOutputStream(f)) {
+            b.compress(Bitmap.CompressFormat.PNG, 100, out);
+        } catch (IOException ignored) {
+        }
     }
 
     private void show() {
@@ -61,6 +86,7 @@ public class PreviewActivity extends Activity {
             box.addView(t);
             RemoteViews rv = WidgetProvider.build(this, WidgetData.load(this), z[0], z[1]);
             View v = rv.apply(this, box);
+            v.setDefaultFocusHighlightEnabled(false);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (z[0] * d), (int) (z[1] * d));
             lp.setMargins((int) (16 * d), 0, 0, (int) (8 * d));
             box.addView(v, lp);
