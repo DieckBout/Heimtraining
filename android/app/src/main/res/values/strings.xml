@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Heimtraining</string>
+    <string name="widget_name">Training und Gewicht</string>
+    <string name="widget_desc">Trainings der letzten zwei Wochen, dieser und nächster Woche, die Muskelbelastung und dein Gewicht der letzten 30 Tage – mit Eintrag per −/+ 0,05 kg.</string>
+    <string name="w_minus">0,05 kg weniger</string>
+    <string name="w_plus">0,05 kg mehr</string>
+    <string name="w_ok">Gewicht für heute speichern</string>
+</resources>

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Heimtraining</title>
 <meta name="claude:search" content="Mobile Trainings-App für zu Hause mit 88 Übungen für Kraft, Dynamik, Lockerung, Dehnung und Koordination, mit Körpergewicht, Hantelbank, Kurzhanteln, Klimmzugstange, Kettlebell, Fitnessband und Stuhl. Man baut Pläne aus Zirkeln im Wechsel A-B-C, sieht die geschätzte Dauer, trainiert mit Pausen- und Haltetimer, bewertet danach die Belastung je Körperbereich und erfasst auch Ausdauer- und andere Trainings. Die Startseite zeigt eine Muskel-Heatmap mit 8 Belastungsstufen von Grau über Grün, Gelb und Rot bis Schwarz. Hellgrün-anthrazitfarbenes Android-Design. Auch: Workout-App, Zirkeltraining, Trainingstagebuch, Fitness-Tracker.">
 <!--pwa-->
@@ -43,6 +43,10 @@ p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit
 .eqi{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--acc) 32%,transparent);flex:none}
 .icb{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--mute);flex:none}
 [hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Ausrüstung: Symbole am Namen, Legende mit Bedeutung am Plan */
+.gq{display:inline-flex;gap:3px;margin-left:7px;vertical-align:-3px;color:var(--mute)}.gq .ic{width:17px;height:17px}
+.gl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;line-height:1.3;color:var(--mute)}.gl span{display:inline-flex;align-items:center;gap:5px}.gl .ic{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -80,6 +84,10 @@ p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit
 <symbol id="i-ul" viewBox="0 0 24 24"><path d="M12 15V4M7 8.5l5-5 5 5M5 20h14"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></symbol>
 <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></symbol>
+<symbol id="i-mat" viewBox="0 0 24 24"><path d="M2 20.5h14a6.5 6.5 0 1 0-6.5-6.5 3.9 3.9 0 1 0 3.9-3.9M2 20.5v-3h8.5"/></symbol>
+<symbol id="i-wall" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20"/></symbol>
+<symbol id="i-rope" viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="3" height="7" rx="1.5"/><rect x="16.5" y="2.5" width="3" height="7" rx="1.5"/><path d="M6 9.5c0 6.5 2.7 11 6 11s6-4.5 6-11"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7.5 10a5 5 0 0 1 9 0M12 10.5l1.8-3"/></symbol>
 </svg>
 
 <style>
@@ -127,7 +135,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .tl{color:var(--acc);font-weight:700;font-size:15px}
 .tcard h2{font-size:clamp(30px,8vw,40px);margin:4px 0 8px}
 .tm{color:#c6c8cd;font-size:15px}
-.eqs{display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px}.eqs .ic{width:19px;height:19px}
+.tcard .gl{color:#c6c8cd}.tcard .gq{color:#a9abb2}
 .tlist{list-style:none;padding:0;margin:14px 0 16px}
 .tlist li{padding:8px 0;border-top:1px solid #2d2f35}
 .tlist li>div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}.tlist li>div span{flex:1}
@@ -252,8 +260,6 @@ h2.sec{font-size:28px;margin:30px 0 12px}
 .lmore{margin-top:12px}
 .dat{background:var(--card);border-radius:20px;padding:16px;margin-top:12px}.dat p{font-size:15px;color:var(--mute);margin-bottom:12px}.dat p b{color:var(--ink)}
 .dat .tb{flex-direction:column}.dat .tb .btn{width:100%;background:var(--bg)}.dat .tb .btn.pri{background:var(--acc)}
-.dat .wtx{margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}.dat .wtx b{color:var(--ink)}
-.wln{min-height:110px;padding:12px 14px;font:14px/1.4 ui-monospace,monospace;resize:none;word-break:break-all}
 .imp{background:var(--card);border-radius:16px;padding:14px 16px;margin:4px 0 8px}.imp b{display:block;font-size:18px}
 .dt{flex:none;width:54px;text-align:center;background:var(--card);border-radius:12px;padding:6px 0;font-weight:700;line-height:1.15}
 .dt small{display:block;font-weight:600;color:var(--mute);font-size:13px}
@@ -274,12 +280,54 @@ h2.sec{font-size:28px;margin:30px 0 12px}
 </div>
 </section>
 
+<section id="v-wt" class="view" hidden>
+<style>
+.wnow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:var(--acc);color:var(--on);border-radius:20px;padding:16px 18px;margin:2px 0 12px}
+.wnow b{display:block;font:700 clamp(46px,13vw,60px)/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.wnow b small{font-size:.45em;margin-left:5px}
+.wnow span{display:block;font-weight:600;font-size:15px;margin-top:6px}
+.wnow p{font-size:15px;font-weight:600;text-align:right;line-height:1.3}
+.wnow.none{display:block;background:var(--card);color:var(--ink)}.wnow.none b{font-size:30px}.wnow.none span{color:var(--mute);font-weight:400}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--card);margin:22px 0 10px}
+.seg button{min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:600}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.mnav b{font-size:18px}.mnav .icb{color:var(--ink)}
+.wplot{background:var(--card);border-radius:18px;padding:12px 8px 6px}
+.wplot svg{display:block;width:100%;height:auto}
+.wplot .gr{stroke:var(--line);stroke-width:1}
+.wplot text{fill:var(--mute);font:600 11px Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.wplot .ln{fill:none;stroke:var(--h4);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.wplot .pt{fill:var(--h4)}.wplot .pt.last{fill:var(--card);stroke:var(--h4);stroke-width:3}
+.wplot .em{padding:44px 12px;text-align:center;color:var(--mute)}
+.wst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.wst div{background:var(--card);border-radius:14px;padding:10px 10px 8px}.wst b{display:block;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.2}.wst span{font-size:13px;color:var(--mute)}
+.wl{display:flex;align-items:center;gap:12px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;min-height:58px;content-visibility:auto;contain-intrinsic-size:auto 59px}
+.wl span{flex:1}.wl small{display:block;color:var(--mute);font-size:14px}
+.wl b{font-variant-numeric:tabular-nums;font-size:18px}
+.wl i{font-style:normal;font-size:14px;color:var(--mute);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.inp.wkg{font:700 36px/1 "Barlow Condensed",Barlow,sans-serif;min-height:66px;font-variant-numeric:tabular-nums}
+.hint.warn{color:light-dark(#6b4a00,#f3d58a);background:light-dark(#fff1d6,#3a2f14);border-radius:10px;padding:8px 10px;font-weight:600}
+</style>
+<div class="wrap">
+  <h1 class="vt">Gewicht</h1>
+  <p class="sub">Nur dein Gewicht im Verlauf – ganz ohne Kalorien.</p>
+  <div id="w-now"></div>
+  <button class="btn pri wide" data-act="wnew"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Gewicht eintragen</button>
+  <div class="seg" role="group" aria-label="Zeitraum" id="w-seg"></div>
+  <div class="mnav" id="w-mnav" hidden></div>
+  <div class="wplot" id="w-plot"></div>
+  <div class="wst" id="w-st"></div>
+  <h2 class="sec" id="w-lh">Einträge</h2>
+  <div id="w-list"></div>
+</div>
+</section>
+
 </main>
 
 <style>
-.tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--char);color:#a9abb2;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--char);color:#a9abb2;padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs button{display:grid;justify-items:center;gap:3px;padding:8px 0 10px;min-height:64px;border:0;background:none;font-size:13px;font-weight:600;color:inherit}
-.pill{display:grid;place-items:center;width:58px;height:30px;border-radius:15px}
+.pill{display:grid;place-items:center;width:56px;max-width:100%;height:30px;border-radius:15px}
 .tabs [aria-current=page]{color:#fff}.tabs [aria-current=page] .pill{background:rgb(155 225 93/.22);color:var(--acc)}
 </style>
 <nav class="tabs" aria-label="Bereiche">
@@ -287,6 +335,7 @@ h2.sec{font-size:28px;margin:30px 0 12px}
   <button data-act="go" data-v="ex"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span>Übungen</button>
   <button data-act="go" data-v="plans"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span>Pläne</button>
   <button data-act="go" data-v="log"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span>Verlauf</button>
+  <button data-act="go" data-v="wt"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg></span>Gewicht</button>
 </nav>
 
 <style>
@@ -357,6 +406,10 @@ h2.sec{font-size:28px;margin:30px 0 12px}
 .wob .pri{min-height:62px;font-size:20px}
 .wrow{display:flex;gap:8px}.wrow .btn{flex:1;background:#24262b;color:#fff;padding:0 8px;font-size:15px;gap:4px}
 .nx{background:#1d1f23;border-radius:16px;padding:12px 14px;color:#c9cad0;text-align:center}.nx b{color:#fff}
+.wg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;color:#b5b7bd;font-size:15px;line-height:1.3}.wg span{display:inline-flex;align-items:center;gap:6px}.wg .ic{width:20px;height:20px}.nx .wg{margin-top:8px}
+.nxb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:10px;border:0;border-radius:12px;background:#2a2c31;color:#fff;font-weight:600}.nxb .ic{width:18px;height:18px}
+.nxh{text-align:left;margin-top:12px}.nxh ol{margin:0 0 8px;padding-left:20px;display:grid;gap:6px;color:#e6e7ea}.nxh p{color:#b5b7bd;font-size:15px}
+.ring.sm{width:min(44vw,170px,24vh)}.ring.sm b{font-size:clamp(40px,11vw,56px)}
 .fb{text-align:center;color:var(--acc);font-weight:700}
 .q{text-align:center;font-size:18px;color:#d5d6da}
 .big{display:flex;align-items:center;justify-content:center;gap:18px}
@@ -504,6 +557,20 @@ const wt=e=>(e.cat==='kraft'||e.cat==='dyn')&&e.eq.some(s=>s.some(k=>k==='db'||k
 const eqIc=e=>e.eq.length?EQ[e.eq[0][0]][1]:'i-body';
 const leftIc=e=>e.cat==='kraft'?eqIc(e):CAT[e.cat][1];
 const eqTxt=e=>e.eq.length?e.eq.map(s=>s.map(k=>EQ[k][0]).join(' oder ')).join(' + '):'Ohne Geräte';
+/* Symbole an jeder Übung: Geräte und Zubehör. Matte, Wand und Seil filtert niemand, sie zeigen nur, was gut ist bereitzulegen. */
+const ACC={mat:['Yogamatte','i-mat'],wall:['Wand','i-wall'],rope:['Springseil, optional','i-rope']};
+Object.entries({mat:'bridge floorpress bandrow superman plank sideplank sideplankdip deadbug twist bicycle wipers pushup climber plankjack catcow stretchham stretchhip stretchglute childpose cobra birddog thoracic',wall:'wallsit legswing stretchchest stretchquad stretchcalf',rope:'ropeskip'})
+  .forEach(([k,ids])=>ids.split(' ').forEach(id=>{const e=BY[id];if(e)(e.acc||(e.acc=[])).push(k)}));
+const GO=[...Object.keys(EQ),...Object.keys(ACC)];
+const GN=k=>EQ[k]?EQ[k][0]:ACC[k]?ACC[k][0]:'Ohne Geräte',GI=k=>EQ[k]?EQ[k][1]:ACC[k]?ACC[k][1]:'i-body';
+/* Bei „A oder B“ zählt, was du hast */
+const gK=(e,my)=>[...e.eq.map(s=>s.find(k=>my.includes(k))||s[0]),...(e.acc||[])];
+const gAlt=(e,k)=>{const s=e.eq.find(x=>x.includes(k));return s&&s.length>1?s.map(GN).join(' oder '):GN(k)};
+const gTitle=e=>{const ks=gK(e,myEq);return ks.length?'Ausrüstung: '+ks.map(k=>gAlt(e,k)).join(', '):'Ohne Geräte'};
+const gIc=e=>{const ks=gK(e,myEq);return ks.length?`<span class="gq" role="img" aria-label="${gTitle(e)}" title="${gTitle(e)}">${ks.map(k=>ic(GI(k))).join('')}</span>`:''};
+const gLine=e=>gK(e,myEq).map(k=>`<span>${ic(GI(k))}${gAlt(e,k)}</span>`).join('');
+const needG=(bl,my)=>{const s=new Set(bl.flatMap(b=>b.items.flatMap(it=>BY[it.ex]?gK(BY[it.ex],my):[])));return GO.filter(k=>s.has(k))};
+const gLeg=(bl,my)=>{const ks=needG(bl,my);return `<p class="gl"><span class="vh">Ausrüstung: </span>${ks.length?ks.map(k=>`<span>${ic(GI(k))}${GN(k)}</span>`).join(''):`<span>${ic('i-body')}Ohne Geräte</span>`}</p>`};
 const ttOpts=e=>e.cat==='dehn'?['time']:e.cat==='lock'?[e.mode==='h'?'time':'reps']:e.mode==='h'?(e.side?['time']:['time','max']):e.cat==='koord'?['reps']:['reps','last','max'];
 const ttName=(e,o)=>o==='max'?(e.mode==='h'?'So lange wie möglich':'Bis zur Erschöpfung'):{reps:'Feste Wdh.',last:'Letzter Satz bis Erschöpfung',time:'Feste Zeit'}[o];
 
@@ -585,6 +652,9 @@ const normBlock=b=>{if(!b)return null;const items=(Array.isArray(b.items)?b.item
 const normPlan=(o,id)=>{if(!o)return null;id=String(o.id||id||'');if(!id)return null;
   const blocks=Array.isArray(o.blocks)?o.blocks.map(normBlock).filter(Boolean):(Array.isArray(o.items)?o.items:[]).map(it=>normBlock({sets:it&&it.sets,rest:it&&it.rest,trans:15,items:[it]})).filter(Boolean);
   return{id,name:String(o.name||'Mein Plan').slice(0,60),days:(Array.isArray(o.days)?o.days:[]).map(Number).filter(d=>d>=0&&d<7),blocks,created:+o.created||0}};
+/* Gewicht: ein Wert pro Tag, auf 0,05 kg gerundet (Auflösung der Waage) */
+const r05=v=>Math.round(v*20)/20;
+const normW=(o,id)=>{if(!o)return null;const d=String(o.d||id||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;const kg=r05(+String(o.kg).replace(',','.'));if(!(kg>=20&&kg<=350))return null;return{id:d,d,kg,t:+o.t||0}};
 const normRate=r=>{const o={};if(r&&typeof r==='object')MG.forEach(([k])=>{const v=Math.round(+r[k]);if(v>=1&&v<=4)o[k]=v});return o};
 const normLog=(o,id)=>{if(!o)return null;id=String(o.id||id||'');if(!id||!+o.start)return null;return{id,kind:['app','ext','cardio'].includes(o.kind)?o.kind:'app',sport:SPN[o.sport]?String(o.sport):'',km:Math.max(0,+o.km||0),note:String(o.note||'').slice(0,120),rate:normRate(o.rate),plan:String(o.plan||'Training'),planId:String(o.planId||''),start:+o.start,end:+o.end||+o.start,dur:+o.dur||0,items:(Array.isArray(o.items)?o.items:[]).map(x=>({ex:String(x.ex||''),n:String(x.n||BY[x.ex]?.n||''),tt:String(x.tt||''),sets:+x.sets||0,done:+x.done||0,reps:+x.reps||0,secs:+x.secs||0,w:String(x.w||''),got:(Array.isArray(x.got)?x.got:[]).map(Number).filter(Number.isFinite).slice(0,10)}))}};
 
@@ -647,7 +717,6 @@ const unit=e=>e.mode==='h'?'s':'Wdh.';
 const can=(e,my)=>!my.length||e.eq.every(s=>s.some(k=>my.includes(k)));
 const missing=(bl,my)=>my.length?[...new Set(bl.flatMap(b=>b.items.flatMap(it=>BY[it.ex].eq.filter(s=>!s.some(k=>my.includes(k))).map(s=>s[0]))))]:[];
 const needEq=(bl,my)=>{const s=[...new Set(bl.flatMap(b=>b.items.flatMap(it=>BY[it.ex].eq.map(x=>x.find(k=>my.includes(k))||x[0]))))];return s.length?s:['body']};
-const eqIcons=(bl,my)=>needEq(bl,my).map(k=>ic(k==='body'?'i-body':EQ[k][1])).join('');
 function bestOf(ex){let b=null;D.logs.forEach(l=>l.items.forEach(x=>{if(x.ex===ex)x.got.forEach(v=>{if(!b||v>b.v)b={v,t:l.start}})}));return b}
 
 /* ---------- Speicher ---------- */
@@ -655,14 +724,14 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const P=Object.assign({sound:true,myEq:[]},LS.get('ht.prefs',{}));
 let myEq=(Array.isArray(P.myEq)?P.myEq:[]).filter(k=>EQ[k]);
 const savePrefs=()=>{P.myEq=myEq;LS.set('ht.prefs',P)};
-const D={plans:[],logs:[],ready:false,mode:'wait'};
+const D={plans:[],logs:[],weights:[],ready:false,mode:'wait'};
 const S={view:'home',q:'',fM:'',fC:'',wo:null,draft:null,orig:'',pk:null,sheet:null,ext:null,rt:null,extOrig:''};
 let DB=null,BASE='';
 const pend=[],qs={};
 const queue=(k,fn)=>{qs[k]=(qs[k]||Promise.resolve()).then(fn).catch(err=>{console.warn(err);snack('Speichern hat nicht geklappt. Versuch es gleich noch einmal.')})};
-function saveLocal(){if(D.mode==='local'&&!LS.set('ht.data',{plans:D.plans,logs:D.logs})){D.mode='mem';render()}}
+function saveLocal(){if(D.mode==='local'&&!LS.set('ht.data',{plans:D.plans,logs:D.logs,weights:D.weights})){D.mode='mem';render()}}
 function persist(kind,id,obj){
-  if(D.mode==='db'){const path=BASE+(kind==='log'?'/lists/log/':'/')+id;queue(path,()=>obj?DB.doc(path).set(obj):DB.doc(path).delete())}
+  if(D.mode==='db'){const path=BASE+(kind==='log'?'/lists/log/':kind==='weight'?'/lists/weight/':'/')+id;queue(path,()=>obj?DB.doc(path).set(obj):DB.doc(path).delete())}
   else if(D.mode==='wait')pend.push([kind,id,obj]);
   else saveLocal();
 }
@@ -671,31 +740,35 @@ const store={
   savePlan(p){p=clean(p);upsert(D.plans,p);render();persist('plan',p.id,p)},
   delPlan(id){D.plans=D.plans.filter(p=>p.id!==id);render();persist('plan',id,null)},
   saveLog(l){l=clean(l);upsert(D.logs,l);render();persist('log',l.id,l)},
-  delLog(id){D.logs=D.logs.filter(l=>l.id!==id);render();persist('log',id,null)}
+  delLog(id){D.logs=D.logs.filter(l=>l.id!==id);render();persist('log',id,null)},
+  saveW(w){w=normW(w);if(!w)return;upsert(D.weights,w);render();persist('weight',w.id,w)},
+  delW(id){D.weights=D.weights.filter(w=>w.id!==id);render();persist('weight',id,null)}
 };
 const mine=()=>D.plans.slice().sort((a,b)=>(a.created||0)-(b.created||0));
-/* Zusammenfassung für das Widget: letzte 2 Wochen, diese und nächste Woche, Belastung */
-function snapData(){
-  const now=Date.now(),today=isoDay(now),mon=monday(new Date()),from=new Date(mon);from.setDate(from.getDate()-14);
-  const plans=mine().filter(p=>p.days.length),doneDays=new Set(D.logs.map(l=>isoDay(l.start)));let days='',nextDay='',nextName='';
-  for(let i=0;i<35;i++){const d=new Date(from);d.setDate(from.getDate()+i);const ds=isoDay(+d),wd=(d.getDay()+6)%7,pl=plans.filter(p=>p.days.includes(wd)&&isoDay(p.created||0)<=ds),dn=doneDays.has(ds);
-    days+=dn?'1':pl.length?'2':'0';if(!nextDay&&!dn&&pl.length&&ds>=today){nextDay=ds;nextName=pl.map(p=>p.name).join(', ').slice(0,40)}}
-  const Lv=levels(D.logs,now);
-  return{days,daysFrom:isoDay(+from),nextDay,nextName,heat:MG.map(([k])=>Lv[k]).join(''),heatDay:today};
+/* Android-App: Heimtraining läuft dort in einer WebView, das Widget liest seine Daten aus dem Speicher der App */
+const NAT=window.HTNative||null;
+/* Alles, was das Widget zum Zeichnen braucht, auch an den Folgetagen ohne geöffnete App */
+function natData(){
+  const now=Date.now(),today=isoDay(now),Lv=levels(D.logs,now),from=isoDay(now-120*864e5),wf=isoDay(now-400*864e5);
+  return{v:1,today,
+    plans:mine().filter(p=>p.days.length).map(p=>({n:p.name.slice(0,40),d:[...p.days].sort(),c:isoDay(p.created||0)})),
+    done:[...new Set(D.logs.map(l=>isoDay(l.start)))].filter(d=>d>=from).sort(),
+    heat:MG.map(([k])=>Lv[k]),heatDay:today,
+    w:D.weights.filter(w=>w.d>=wf).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(w=>({d:w.d,kg:w.kg,t:w.t}))};
 }
-/* Zeile für das Widget „Training und Belastung“: geht per Teilen oder Kopieren hinüber, ganz ohne Netz */
-const wline=()=>{const x=snapData(),wk=DAYS.map((_,k)=>mine().some(p=>p.days.includes(k))?'1':'0').join('');return'Heimtraining-Widget HT2|'+x.daysFrom+'|'+x.days+'|'+wk+'|'+x.heat+'|'+x.heatDay+'|'+(x.nextDay||'-')+'|'+String(x.nextName).replace(/[\r\n|]+/g,' ').trim().slice(0,40)};
-/*<claude>*/
-const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
-const snapOK={p:0,l:0,d:0};let snapLast=null,snapT=0;
-function snapSync(){
-  if(D.mode!=='db'||!snapOK.p||!snapOK.l||!snapOK.d)return;clearTimeout(snapT);
-  snapT=setTimeout(()=>{const s=snapData(),j=canon(s);if(j===snapLast)return;snapLast=j;const path=BASE+'/lists/widget/snap';queue(path,()=>DB.doc(path).set(s))},1500);
+let NATL='',NATT=0;
+function natSoon(){if(!NAT||!D.ready)return;clearTimeout(NATT);NATT=setTimeout(()=>{const j=JSON.stringify(natData());if(j===NATL)return;try{NAT.widget(j);NATL=j}catch(e){console.warn(e)}},500)}
+/* Im Widget eingetragenes Gewicht übernehmen; das Widget streicht es, sobald es in den Daten der App steht */
+function natPull(){
+  if(!NAT||!D.ready)return;let a=[];try{a=JSON.parse(NAT.pending()||'[]')}catch(e){a=[]}if(!Array.isArray(a)||!a.length)return;
+  a.forEach(x=>{const w=normW(x);if(!w)return;const o=D.weights.find(y=>y.id===w.id);if(!o||w.t>o.t)store.saveW(w)});
+  NATL='';natSoon();
 }
-/*</claude>*/
-/*<pwa> const snapOK={},snapSync=()=>{},canon=JSON.stringify;let snapLast=null; </pwa>*/
-/*<claude>*/let MIRT=0;
-function mirror(){if(D.mode!=='db'||!snapOK.p||!snapOK.l)return;clearTimeout(MIRT);MIRT=setTimeout(()=>LS.set('ht.mirror',{u:BASE,plans:D.plans,logs:D.logs}),2000)}
+window.HTResume=()=>{natPull();render()};
+window.HTOpen=v=>{if(!$('#sheet').hidden||S.wo)return;go('wt');if(v==='weight-new')openWt(null)};
+window.HTSaved=(ok,name)=>snack(ok?'Sicherung gespeichert'+(name?': '+name:'.'):'Die Sicherung wurde nicht gespeichert.');
+/*<claude>*/const RDY={p:0,l:0,w:0};let MIRT=0;
+function mirror(){if(D.mode!=='db'||!RDY.p||!RDY.l||!RDY.w)return;clearTimeout(MIRT);MIRT=setTimeout(()=>LS.set('ht.mirror',{u:BASE,plans:D.plans,logs:D.logs,weights:D.weights}),2000)}
 /*</claude>*/
 /*<pwa> const mirror=()=>{}; </pwa>*/
 async function init(){
@@ -704,31 +777,33 @@ async function init(){
     const C=window.claude;
     if(C&&C.use){
       const M=LS.get('ht.mirror',null);
-      if(M&&Array.isArray(M.plans)&&Array.isArray(M.logs)&&!D.plans.length&&!D.logs.length){D.plans=M.plans.map(p=>normPlan(p)).filter(Boolean);D.logs=M.logs.map(l=>normLog(l)).filter(Boolean);D.mir={u:M.u||'',ids:new Set([...D.plans,...D.logs].map(x=>x.id))};renderNow()}
+      if(M&&Array.isArray(M.plans)&&Array.isArray(M.logs)&&!D.plans.length&&!D.logs.length){D.plans=M.plans.map(p=>normPlan(p)).filter(Boolean);D.logs=M.logs.map(l=>normLog(l)).filter(Boolean);D.weights=(M.weights||[]).map(w=>normW(w)).filter(Boolean);D.mir={u:M.u||'',ids:new Set([...D.plans,...D.logs,...D.weights].map(x=>x.id))};renderNow()}
       r=await Promise.race([(async()=>{const db=await C.use('db');if(!db)return null;const user=await C.use('user');const id=user?await user.id():null;return id?{db,id}:null})(),new Promise(res=>setTimeout(()=>res(null),10000))]);
     }
   }catch(e){r=null}
   if(r){
     DB=r.db;BASE='data/users/'+r.id;D.mode='db';
-    if(D.mir&&D.mir.u!==BASE){D.plans=[];D.logs=[]}
+    if(D.mir&&D.mir.u!==BASE){D.plans=[];D.logs=[];D.weights=[]}
     pend.splice(0).forEach(a=>persist(...a));
     const tm=setTimeout(()=>{if(!D.ready){D.ready=true;render()}},10000);
     try{
-      DB.collection(BASE).onSnapshot(s=>{D.plans=s.docs.map(d=>normPlan(d.data(),d.id)).filter(Boolean);if(!s.metadata||!s.metadata.fromCache){D.ready=true;snapOK.p=1;clearTimeout(tm)}render()},e=>{console.warn(e);D.ready=true;render();snack('Deine Pläne konnten nicht geladen werden.')});
-      DB.collection(BASE+'/lists/log').onSnapshot(s=>{D.logs=s.docs.map(d=>normLog(d.data(),d.id)).filter(Boolean);if(!s.metadata||!s.metadata.fromCache)snapOK.l=1;render()},e=>console.warn(e));
-      DB.doc(BASE+'/lists/widget/snap').get().then(s=>{snapLast=s&&s.exists?canon(s.data()):null;snapOK.d=1;render()},e=>{console.warn(e);snapOK.d=1;render()});
+      DB.collection(BASE).onSnapshot(s=>{D.plans=s.docs.map(d=>normPlan(d.data(),d.id)).filter(Boolean);if(!s.metadata||!s.metadata.fromCache){D.ready=true;RDY.p=1;clearTimeout(tm)}render()},e=>{console.warn(e);D.ready=true;render();snack('Deine Pläne konnten nicht geladen werden.')});
+      DB.collection(BASE+'/lists/log').onSnapshot(s=>{D.logs=s.docs.map(d=>normLog(d.data(),d.id)).filter(Boolean);if(!s.metadata||!s.metadata.fromCache)RDY.l=1;render()},e=>console.warn(e));
+      DB.collection(BASE+'/lists/weight').onSnapshot(s=>{D.weights=s.docs.map(d=>normW(d.data(),d.id)).filter(Boolean);if(!s.metadata||!s.metadata.fromCache)RDY.w=1;render()},e=>console.warn(e));
     }catch(e){console.warn(e);D.ready=true;render()}
   }else/*</claude>*/{
-    if(D.mir){const keep=new Set(pend.map(a=>a[1]));D.plans=D.plans.filter(p=>!D.mir.ids.has(p.id)||keep.has(p.id));D.logs=D.logs.filter(l=>!D.mir.ids.has(l.id)||keep.has(l.id))}
+    if(D.mir){const keep=new Set(pend.map(a=>a[1])),k=x=>!D.mir.ids.has(x.id)||keep.has(x.id);D.plans=D.plans.filter(k);D.logs=D.logs.filter(k);D.weights=D.weights.filter(k)}
     const L=LS.get('ht.data',null);
     D.mode=LS.set('ht.probe',1)?'local':'mem';
     if(L){
-      const pi=new Set(D.plans.map(p=>p.id)),li=new Set(D.logs.map(l=>l.id));
+      const pi=new Set(D.plans.map(p=>p.id)),li=new Set(D.logs.map(l=>l.id)),wi=new Set(D.weights.map(w=>w.id));
       D.plans=[...(L.plans||[]).map(p=>normPlan(p)).filter(p=>p&&!pi.has(p.id)),...D.plans];
       D.logs=[...(L.logs||[]).map(l=>normLog(l)).filter(l=>l&&!li.has(l.id)),...D.logs];
+      D.weights=[...(L.weights||[]).map(w=>normW(w)).filter(w=>w&&!wi.has(w.id)),...D.weights];
     }
     D.ready=true;if(pend.length){pend.length=0;saveLocal()}renderNow();
-    if(D.mode==='local')askPersist();
+    if(D.mode==='local'&&!NAT)askPersist();
+    natPull();
   }
 }
 async function askPersist(){try{const st=navigator.storage;if(st&&st.persisted){PERS=await st.persisted();if(!PERS&&PWA&&st.persist)PERS=await st.persist();if(PERS)render()}}catch(e){}}
@@ -749,22 +824,22 @@ let RQ=0;
 function render(){if(!RQ)RQ=requestAnimationFrame(renderNow)}
 function renderNow(){
   if(RQ){cancelAnimationFrame(RQ);RQ=0}
-  setT('#sync',D.mode==='local'&&!PWA?'Nur auf diesem Gerät':D.mode==='mem'?'Wird nicht gespeichert':D.mode==='wait'?'Verbinde …':'');
-  if(S.view==='home')rHome();else if(S.view==='ex')rEx();else if(S.view==='plans')rPlans();else rLog();
+  setT('#sync',D.mode==='local'&&!PWA&&!NAT?'Nur auf diesem Gerät':D.mode==='mem'?'Wird nicht gespeichert':D.mode==='wait'?'Verbinde …':'');
+  if(S.view==='home')rHome();else if(S.view==='ex')rEx();else if(S.view==='plans')rPlans();else if(S.view==='wt')rWt();else rLog();
   if(S.top){S.top=0;const m=$('#main');if(m._sc){m._sc=0;m.scrollTop=0}}
-  snapSync();mirror();
+  natSoon();mirror();
 }
 const blist=bl=>{const TT=titles(bl);return bl.map((b,bi)=>{const L=b.items.length,hd=TT[bi]!=='Einzelübung';
-  if(L>1)return `<li><p>${TT[bi]} · ${b.sets} ${b.sets===1?'Runde':'Runden'}</p>${b.items.map((it,k)=>`<div><span><i>${LET[k]}</i>${esc(BY[it.ex].n)}</span><b>${tgtS(it)}</b></div>`).join('')}</li>`;
-  const it=b.items[0];return `<li>${hd?`<p>${TT[bi]}</p>`:''}<div><span>${esc(BY[it.ex].n)}</span><b>${b.sets>1?b.sets+' × ':''}${tgtS(it)}</b></div></li>`}).join('')};
+  if(L>1)return `<li><p>${TT[bi]} · ${b.sets} ${b.sets===1?'Runde':'Runden'}</p>${b.items.map((it,k)=>`<div><span><i>${LET[k]}</i>${esc(BY[it.ex].n)}${gIc(BY[it.ex])}</span><b>${tgtS(it)}</b></div>`).join('')}</li>`;
+  const it=b.items[0];return `<li>${hd?`<p>${TT[bi]}</p>`:''}<div><span>${esc(BY[it.ex].n)}${gIc(BY[it.ex])}</span><b>${b.sets>1?b.sets+' × ':''}${tgtS(it)}</b></div></li>`}).join('')};
 function card(p,kind,label){
   return `<article class="tcard"><div class="tch"><div><p class="tl">${esc(label)}</p><h2>${esc(p.name)}</h2>
-  <p class="tm">${nEx(p.blocks)} Übungen · ca. ${est(p.blocks)} Min<span class="eqs" aria-label="Ausrüstung">${eqIcons(p.blocks,myEq)}</span></p></div><div class="mini">${fig(cover(p.blocks),0)}</div></div>
+  <p class="tm">${nEx(p.blocks)} Übungen · ca. ${est(p.blocks)} Min</p>${gLeg(p.blocks,myEq)}</div><div class="mini">${fig(cover(p.blocks),0)}</div></div>
   <ol class="tlist">${blist(p.blocks)}</ol>
   <div class="tb"><button class="btn pri" data-act="start" data-k="${kind}" data-id="${esc(p.id)}">${ic('i-play')}Training starten</button>
   <button class="btn" data-act="${kind==='tpl'?'adopt':'edit'}" data-id="${esc(p.id)}">${ic('i-edit')}${kind==='tpl'?'Anpassen':'Bearbeiten'}</button></div></article>`;
 }
-const prow=(p,kind,q=needEq(p.blocks,myEq)[0])=>`<div class="prow"><span class="eqi">${ic(q==='body'?'i-body':EQ[q][1])}</span><div><b>${esc(p.name)}</b><small>${nEx(p.blocks)} Übungen · ca. ${est(p.blocks)} Min${kind==='plan'&&p.days.length?' · '+[...p.days].sort().map(d=>DAYS[d]).join(', '):''}</small></div>${kind==='plan'?`<button class="icb" data-act="edit" data-id="${esc(p.id)}" aria-label="${esc(p.name)} bearbeiten">${ic('i-edit')}</button>`:''}<button class="icb" data-act="start" data-k="${kind}" data-id="${esc(p.id)}" aria-label="${esc(p.name)} starten">${ic('i-play')}</button></div>`;
+const prow=(p,kind,q=needEq(p.blocks,myEq)[0])=>`<div class="prow"><span class="eqi">${ic(q==='body'?'i-body':EQ[q][1])}</span><div><b>${esc(p.name)}</b><small>${nEx(p.blocks)} Übungen · ca. ${est(p.blocks)} Min${kind==='plan'&&p.days.length?' · '+[...p.days].sort().map(d=>DAYS[d]).join(', '):''}</small>${gLeg(p.blocks,myEq)}</div>${kind==='plan'?`<button class="icb" data-act="edit" data-id="${esc(p.id)}" aria-label="${esc(p.name)} bearbeiten">${ic('i-edit')}</button>`:''}<button class="icb" data-act="start" data-k="${kind}" data-id="${esc(p.id)}" aria-label="${esc(p.name)} starten">${ic('i-play')}</button></div>`;
 const fitTpl=()=>TPL.map(t=>({t,m:missing(t.blocks,myEq)})).sort((a,b)=>a.m.length-b.m.length);
 const FMT_DM=new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'long'});
 function rHome(){
@@ -787,9 +862,9 @@ function rHome(){
 const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
 const monday=d=>{const x=day0(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const ymd=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-const matchQ=(e,q)=>!q||(e._q||(e._q=(e.n+' '+CAT[e.cat][0]+' '+e.p.map(m=>MGN[m]).join(' ')+' '+e.s.map(m=>MGN[m]).join(' ')+' '+eqTxt(e)).toLowerCase())).includes(q);
+const matchQ=(e,q)=>!q||(e._q||(e._q=(e.n+' '+CAT[e.cat][0]+' '+e.p.map(m=>MGN[m]).join(' ')+' '+e.s.map(m=>MGN[m]).join(' ')+' '+eqTxt(e)+' '+(e.acc||[]).map(GN).join(' ')).toLowerCase())).includes(q);
 const exSub=e=>`${CAT[e.cat][0]} · ${e.p.map(m=>MGN[m]).join(', ')}${e.cat==='kraft'||e.cat==='dyn'?' · '+LV[e.lv]:''}${e.mode==='h'?' · auf Zeit':''}`;
-const exRow=(e,act,extra,hint)=>`<button class="exr" data-act="${act}" data-id="${e.id}"><span class="eqi">${ic(leftIc(e))}</span><span class="exn"><b>${e.n}</b><small>${exSub(e)}</small>${hint||''}</span>${extra}</button>`;
+const exRow=(e,act,extra,hint)=>`<button class="exr" data-act="${act}" data-id="${e.id}"><span class="eqi">${ic(leftIc(e))}</span><span class="exn"><b>${e.n}${gIc(e)}</b><small>${exSub(e)}</small>${hint||''}</span>${extra}</button>`;
 const chipsCat=(cur,act)=>['',...Object.keys(CAT)].map(k=>`<button class="chip" data-act="${act}" data-k="${k}" aria-pressed="${cur===k}">${k?ic(CAT[k][1])+(k==='koord'?'Koordination':CAT[k][0]):'Alle Arten'}</button>`).join('');
 const chipsEq=(sel,act)=>Object.entries(EQ).map(([k,[n,i]])=>`<button class="chip" data-act="${act}" data-k="${k}" aria-pressed="${sel.includes(k)}">${ic(i)}${n}</button>`).join('');
 const chipsM=(cur,act)=>['',...Object.keys(CG)].map(m=>`<button class="chip" data-act="${act}" data-k="${m}" aria-pressed="${cur===m}">${m||'Alle Muskeln'}</button>`).join('');
@@ -803,7 +878,7 @@ function rEx(){
 let EXK=null;
 function rExList(){
   const box=$('#exlist'),k=myEq.join(',');
-  if(EXK!==k){EXK=k;box.innerHTML=EX.map(e=>exRow(e,'ex',`<span class="exe">${e.cat==='kraft'?e.eq.slice(1).map(s=>ic(EQ[s.find(x=>myEq.includes(x))||s[0]][1])).join(''):e.eq.map(s=>ic(EQ[s[0]][1])).join('')}${ic('i-next')}</span>`)).join('')+'<p class="empty" hidden>Keine Übung passt zu diesen Filtern.</p>';box._r=[...box.children]}
+  if(EXK!==k){EXK=k;box.innerHTML=EX.map(e=>exRow(e,'ex',`<span class="exe">${ic('i-next')}</span>`)).join('')+'<p class="empty" hidden>Keine Übung passt zu diesen Filtern.</p>';box._r=[...box.children]}
   const f={eq:myEq,c:S.fC,m:S.fM,q:S.q};let n=0;
   EX.forEach((e,i)=>{const ok=filt(e,f),r=box._r[i];if(r.hidden===ok)r.hidden=!ok;if(ok)n++});
   box._r[EX.length].hidden=n>0;
@@ -813,13 +888,13 @@ function rExList(){
 function pcard(p,kind,miss){
   const TT=titles(p.blocks),days=p.days&&p.days.length?' · '+[...p.days].sort().map(d=>DAYS[d]).join(', '):'';
   return `<article class="pc ${kind}"><div class="pch"><div><h3>${esc(p.name)}</h3>
-  <p>${kind==='tpl'?esc(p.info)+'<br>':''}${nEx(p.blocks)} Übungen · ca. ${est(p.blocks)} Min${kind==='plan'?days:''}<span class="eqs" aria-label="Ausrüstung">${eqIcons(p.blocks,myEq)}</span></p>
+  <p>${kind==='tpl'?esc(p.info)+'<br>':''}${nEx(p.blocks)} Übungen · ca. ${est(p.blocks)} Min${kind==='plan'?days:''}</p>${gLeg(p.blocks,myEq)}
   <p class="chain">${TT.join(' → ')||'Noch keine Übungen'}</p>${miss&&miss.length?`<p class="miss">Braucht zusätzlich: ${miss.map(k=>EQ[k][0]).join(', ')}</p>`:''}</div><div class="mini">${fig(cover(p.blocks),0)}</div></div>
   <div class="tb"><button class="btn pri" data-act="start" data-k="${kind}" data-id="${esc(p.id)}">${ic('i-play')}Starten</button>${kind==='tpl'?`<button class="btn" data-act="adopt" data-id="${p.id}">${ic('i-copy')}Übernehmen</button>`:`<button class="btn" data-act="edit" data-id="${esc(p.id)}">${ic('i-edit')}Bearbeiten</button>`}</div></article>`;
 }
 function rPlans(){
   const my=mine();
-  setT('#store',D.mode==='db'?'Deine Pläne und dein Verlauf werden in deinem Claude-Konto gespeichert.':D.mode==='local'?(PWA?'Deine Pläne und dein Verlauf liegen nur auf diesem Gerät. Eine Sicherung speicherst du unter Verlauf.':'Deine Pläne werden nur in diesem Browser gespeichert.'):D.mode==='mem'?'Speichern ist hier gerade nicht möglich – Änderungen gehen beim Schließen verloren.':'Speicher wird verbunden …');
+  setT('#store',D.mode==='db'?'Deine Pläne und dein Verlauf werden in deinem Claude-Konto gespeichert.':D.mode==='local'?(PWA||NAT?'Deine Pläne und dein Verlauf liegen nur auf diesem Gerät. Eine Sicherung speicherst du unter Verlauf.':'Deine Pläne werden nur in diesem Browser gespeichert.'):D.mode==='mem'?'Speichern ist hier gerade nicht möglich – Änderungen gehen beim Schließen verloren.':'Speicher wird verbunden …');
   setH('#my',my.length?my.map(p=>pcard(p,'plan')).join(''):!D.ready?'<p class="empty">Deine Pläne werden geladen …</p>':'<div class="empty"><b>Noch kein eigener Plan.</b><br>Leg oben einen neuen Plan an oder übernimm eine Vorlage und pass sie an.</div>');
   setT('#tpl-hint',myEq.length?'Passend zu deiner Ausrüstung zuerst: '+myEq.map(k=>EQ[k][0]).join(', ')+'.':'Direkt starten oder übernehmen und anpassen. Wenn du unter Übungen deine Ausrüstung antippst, stehen passende Vorlagen oben.');
   setH('#tpls',fitTpl().map(x=>pcard(x.t,'tpl',x.m)).join(''));
@@ -841,22 +916,88 @@ let INST=null,PERS=null;
 const INCLAUDE=!!(window.claude&&window.claude.use);let DLNS=null;  /* In Claude laufen Downloads über die Plattform, Teilen ist dort gesperrt */
 const CANSHARE=!INCLAUDE&&(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]}))}catch(e){return false}})();
 function rDat(){
-  const n=D.plans.length,m=D.logs.length;
-  const where=D.mode==='db'?'Pläne und Verlauf liegen in deinem Claude-Konto.':D.mode==='local'?'Pläne und Verlauf liegen nur auf diesem Gerät'+(PERS?' und sind vor dem automatischen Aufräumen des Browsers geschützt':'')+'. Speichere ab und zu eine Sicherung, vor allem vor einem Handywechsel.':D.mode==='mem'?'Speichern ist hier gerade nicht möglich.':'Speicher wird verbunden …';
-  setH('#dat',`<p>${where}</p><p><b>${n} ${n===1?'Plan':'Pläne'} · ${m} ${m===1?'Training':'Trainings'}</b></p>
-  <div class="tb">${!INCLAUDE||DLNS?`<button class="btn" data-act="exp">${ic('i-dl')}Sicherung speichern</button>`:''}${CANSHARE?`<button class="btn" data-act="share">${ic('i-share')}Sicherung teilen</button>`:''}<button class="btn" data-act="imp">${ic('i-ul')}Sicherung laden</button>${INST?`<button class="btn pri" data-act="inst">${ic('i-plus')}Als App installieren</button>`:''}</div>
-  <p class="wtx"><b>Widget „Training und Belastung“</b><br>Das Widget der Claude-App bekommt seine Daten von hier, ohne Internet. ${CANSHARETXT?'Tippe auf „Ans Widget senden“ und wähle im Teilen-Menü das Widget.':'Kopiere die Widget-Daten und füge sie im Widget über das Einfügen-Symbol ein.'}</p>
-  <div class="tb">${CANSHARETXT?`<button class="btn pri" data-act="wsend">${ic('i-share')}Ans Widget senden</button>`:''}<button class="btn" data-act="wcopy">${ic('i-copy')}Widget-Daten kopieren</button></div>`);
+  const n=D.plans.length,m=D.logs.length,k=D.weights.length;
+  const where=D.mode==='db'?'Pläne, Verlauf und Gewicht liegen in deinem Claude-Konto.':D.mode==='local'?'Pläne, Verlauf und Gewicht liegen nur auf diesem '+(NAT?'Handy':'Gerät')+(PERS?' und sind vor dem automatischen Aufräumen des Browsers geschützt':'')+'. Speichere ab und zu eine Sicherung, vor allem vor einem Handywechsel.':D.mode==='mem'?'Speichern ist hier gerade nicht möglich.':'Speicher wird verbunden …';
+  setH('#dat',`<p>${where}</p><p><b>${n} ${n===1?'Plan':'Pläne'} · ${m} ${m===1?'Training':'Trainings'} · ${k} ${k===1?'Gewichtseintrag':'Gewichtseinträge'}</b></p>
+  <div class="tb">${!INCLAUDE||DLNS?`<button class="btn" data-act="exp">${ic('i-dl')}Sicherung speichern</button>`:''}${CANSHARE?`<button class="btn" data-act="share">${ic('i-share')}Sicherung teilen</button>`:''}<button class="btn" data-act="imp">${ic('i-ul')}Sicherung laden</button>${INST?`<button class="btn pri" data-act="inst">${ic('i-plus')}Als App installieren</button>`:''}</div>`);
+}
+
+/* ---------- Gewicht ---------- */
+const fmtKg=v=>v.toFixed(2).replace('.',',');
+const fmtD=v=>(v>0.004?'+':v<-0.004?'−':'±')+fmtKg(Math.abs(v));
+const dOf=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return isoDay(+d)};
+const FMT_WD=new Intl.DateTimeFormat('de-DE',{weekday:'short'}),FMT_M=new Intl.DateTimeFormat('de-DE',{month:'long',year:'numeric'});
+const dShort=x=>{if(x===ago(0))return'heute';if(x===ago(1))return'gestern';const d=dOf(x);return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==new Date().getFullYear()?d.getFullYear():'')};
+const dAm=x=>x===ago(0)||x===ago(1)?dShort(x):'am '+dShort(x);
+const wSorted=()=>D.weights.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+/* Der nächstgelegene andere Eintrag: zum Prüfen auf Tippfehler */
+const wRef=(d,skip)=>{let b=null,g=1e9;D.weights.forEach(w=>{if(w.id===d||w.id===skip)return;const x=Math.abs(dayN(+dOf(w.d))-dayN(+dOf(d)));if(x<g||(x===g&&w.d<d)){g=x;b=w}});
+  if(!b)b=D.weights.find(w=>w.id===d)||D.weights.find(w=>w.id===skip)||null;return b&&{...b,gap:b.d===d?0:g}};
+function wRange(){
+  const m=S.wm;
+  if(m.mode!=='m'){const e=day0(new Date()),s0=new Date(e);s0.setDate(s0.getDate()-29);return{mode:'30',s:s0,e,n:30}}
+  const s0=new Date(m.y,m.m,1),e=new Date(m.y,m.m+1,0);return{mode:'m',s:s0,e,n:e.getDate()}
+}
+const fmtTick=(v,st)=>v.toFixed(st>=1?0:Math.round(st*10)===st*10?1:2).replace('.',',');
+function wPlot(pts,R){
+  if(!pts.length)return `<p class="em">${D.weights.length?'In diesem Zeitraum gibt es keine Einträge.':'Noch kein Gewicht eingetragen.'}</p>`;
+  const W=340,H=190,L=38,RR=10,T=12,B=26,pw=W-L-RR,ph=H-T-B;
+  let lo=Math.min(...pts.map(p=>p.kg)),hi=Math.max(...pts.map(p=>p.kg));
+  const span=Math.max(hi-lo,0.6),mid=(lo+hi)/2;lo=mid-span*0.68;hi=mid+span*0.68;
+  const st=[0.1,0.2,0.25,0.5,1,2,2.5,5,10,20].find(x=>(hi-lo)/x<=4.5)||20;
+  const X=i=>L+(R.n>1?i/(R.n-1)*pw:pw/2),Y=v=>T+(hi-v)/(hi-lo)*ph,f=v=>v.toFixed(1);
+  let g='';for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st){const y=Y(v);g+=`<line class="gr" x1="${L}" x2="${W-RR}" y1="${f(y)}" y2="${f(y)}"/><text x="${L-6}" y="${f(y+4)}" text-anchor="end">${fmtTick(v,st)}</text>`}
+  [0,7,14,21,R.n-1].forEach(i=>{const d=new Date(R.s);d.setDate(d.getDate()+i);g+=`<text x="${f(X(i))}" y="${H-7}" text-anchor="${i===0?'start':i===R.n-1?'end':'middle'}">${d.getDate()}.${d.getMonth()+1}.</text>`});
+  const P=pts.map(p=>[X(p.i),Y(p.kg)]),last=P.length-1;
+  const line=P.length>1?`<path class="ln" d="M${P.map(q=>f(q[0])+' '+f(q[1])).join('L')}"/>`:'';
+  const dots=P.map((q,k)=>`<circle class="pt${k===last?' last':''}" cx="${f(q[0])}" cy="${f(q[1])}" r="${k===last?4.5:pts.length>20?2.6:3.4}"/>`).join('');
+  const lab=`Gewicht ${R.mode==='30'?'der letzten 30 Tage':'im '+FMT_M.format(R.s)}: ${pts.length} ${pts.length===1?'Eintrag':'Einträge'}, von ${fmtKg(pts[0].kg)} bis ${fmtKg(pts[last].kg)} kg`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${lab}">${g}${line}${dots}</svg>`;
+}
+function rWt(){
+  const S0=S.wm||(S.wm={mode:'30'}),A=wSorted(),last=A[A.length-1],prev=A[A.length-2];
+  setH('#w-now',last?`<div class="wnow"><div><b>${fmtKg(last.kg)}<small>kg</small></b><span>${dAm(last.d)[0].toUpperCase()+dAm(last.d).slice(1)}</span></div>${prev?`<p>${fmtD(last.kg-prev.kg)} kg<br>zum ${dShort(prev.d)}</p>`:''}</div>`
+    :`<div class="wnow none"><b>Noch kein Gewicht</b><span>Trag dein erstes Gewicht ein${NAT?' – danach geht es auch im Widget mit −/+ 0,05 kg':''}.</span></div>`);
+  setH('#w-seg',[['30','30 Tage'],['m','Monat']].map(([k,n])=>`<button data-act="wmode" data-k="${k}" aria-pressed="${(S0.mode==='m')===(k==='m')}">${n}</button>`).join(''));
+  const R=wRange(),a=isoDay(+R.s),b=isoDay(+R.e),pts=A.filter(w=>w.d>=a&&w.d<=b).map(w=>({...w,i:dayN(+dOf(w.d))-dayN(+R.s)}));
+  const mn=$('#w-mnav');mn.hidden=R.mode!=='m';
+  if(R.mode==='m'){const first=A.length?dOf(A[0].d):new Date(),now=new Date(),cur=S0.y*12+S0.m;
+    setH(mn,`<button class="icb" data-act="wmon" data-d="-1" aria-label="Vorheriger Monat"${cur>first.getFullYear()*12+first.getMonth()?'':' disabled'}>${ic('i-prev')}</button><b>${FMT_M.format(R.s)}</b><button class="icb" data-act="wmon" data-d="1" aria-label="Nächster Monat"${cur<now.getFullYear()*12+now.getMonth()?'':' disabled'}>${ic('i-next')}</button>`)}
+  setH('#w-plot',wPlot(pts,R));
+  const v=pts.map(p=>p.kg),avg=v.length?v.reduce((x,y)=>x+y,0)/v.length:0;
+  setH('#w-st',v.length?`<div><b>${fmtKg(avg)}</b><span>Schnitt</span></div><div><b>${fmtKg(Math.min(...v))}</b><span>Tief</span></div><div><b>${fmtKg(Math.max(...v))}</b><span>Hoch</span></div><div><b>${v.length>1?fmtD(v[v.length-1]-v[0]):'–'}</b><span>Änderung</span></div>`:'');
+  setT('#w-lh',R.mode==='30'?'Einträge der letzten 30 Tage':'Einträge im '+FMT_M.format(R.s).replace(/ \d+$/,''));
+  const ix=new Map(A.map((w,k)=>[w.id,k]));
+  setH('#w-list',pts.length?pts.slice().reverse().map(w=>{const p=A[ix.get(w.id)-1];return `<button class="wl" data-act="wedit" data-id="${w.id}"><span><b>${fmtKg(w.kg)} kg</b><small>${FMT_WD.format(dOf(w.d))}, ${dShort(w.d)}</small></span><i>${p?fmtD(w.kg-p.kg):''}</i>${ic('i-edit')}</button>`}).join('')
+    :'<div class="empty">'+(A.length?'Hier gibt es noch keine Einträge.':'<b>Noch keine Einträge.</b><br>Tippe oben auf „Gewicht eintragen“.')+'</div>');
+}
+function openWt(id){
+  const o=id?D.weights.find(w=>w.id===id):null,today=ago(0);
+  S.wt={orig:o?o.d:'',warn:0};S.sheet='wt';
+  openSheet(`<div class="shd"><h2>${o?'Gewicht ändern':'Gewicht eintragen'}</h2><button class="icb" data-act="close" aria-label="Schließen">${ic('i-x')}</button></div>
+  <label class="lbl" for="wt-kg" style="margin-top:4px">Gewicht in kg</label>
+  <input class="inp wkg" id="wt-kg" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" value="${o?fmtKg(o.kg):''}" placeholder="z. B. 82,35">
+  <p class="hint" id="wt-hint"></p>
+  <label class="lbl" for="wt-date">Datum</label><input class="inp" type="date" id="wt-date" value="${o?o.d:today}" max="${today}">
+  <div class="foot">${o?`<button class="btn" data-act="wtdel">${ic('i-trash')}Löschen</button>`:''}<button class="btn pri" data-act="wtsave">${ic('i-check')}<span id="wt-ok">Speichern</span></button></div>`);
+  wtHint();const i=$('#wt-kg');if(i){i.focus({preventScroll:true});i.select()}
+}
+function wtHint(msg){
+  const h=$('#wt-hint'),x=S.wt;if(!h||!x)return;
+  if(msg){h.textContent=msg;h.className='hint warn';return}
+  const d=$('#wt-date').value,ex=D.weights.find(w=>w.id===d&&w.id!==x.orig),ref=wRef(d,x.orig);
+  h.className='hint';h.textContent=ex?`${dAm(d)[0].toUpperCase()+dAm(d).slice(1)} ist schon ${fmtKg(ex.kg)} kg eingetragen. Speichern ersetzt den Wert.`:(ref?`Zuletzt ${fmtKg(ref.kg)} kg ${dAm(ref.d)}. `:'')+'Gespeichert wird auf 0,05 kg genau.';
 }
 
 /* ---------- Sheets ---------- */
 function openSheet(html){$('#sheet-body').innerHTML=html;$('#sheet').hidden=false;const p=$('#sheet .panel');p.scrollTop=0;p.focus({preventScroll:true});hsync()}
-function closeSheet(){$('#sheet').hidden=true;S.draft=null;S.pk=null;S.sheet=null;S.ext=null;S.imp=null;if(S.rt&&S.rt.ctx==='ext')S.rt=null;hsync();hotSave()}
+function closeSheet(){$('#sheet').hidden=true;S.draft=null;S.pk=null;S.sheet=null;S.ext=null;S.imp=null;S.wt=null;if(S.rt&&S.rt.ctx==='ext')S.rt=null;hsync();hotSave()}
 function exSheet(id){
   const e=BY[id];if(!e)return;S.sheet='ex';const b=bestOf(id),EL={};e.s.forEach(m=>EL[m]=1);e.p.forEach(m=>EL[m]=2);
   const verb=e.cat==='dehn'?'Dehnt':e.cat==='lock'?'Lockert':'Hauptmuskeln';
   openSheet(`<div class="shd"><span class="eqi big">${ic(leftIc(e))}</span><div><h2>${e.n}</h2><p class="mut">${CAT[e.cat][0]}${e.cat==='kraft'||e.cat==='dyn'?' · '+LV[e.lv]:''}${e.mode==='h'?' · auf Zeit':''}${e.side?' · je Seite':''}</p></div><button class="icb" data-act="close" aria-label="Schließen">${ic('i-x')}</button></div>
-  <div class="exm"><div class="mini">${fig(EL,0)}</div><div><p><b>${verb}:</b> ${e.p.map(m=>MGN[m]).join(', ')}</p>${e.s.length?`<p><b>Hilft mit:</b> ${e.s.map(m=>MGN[m]).join(', ')}</p>`:''}<p><b>Ausrüstung:</b> ${eqTxt(e)}</p></div></div>
+  <div class="exm"><div class="mini">${fig(EL,0)}</div><div><p><b>${verb}:</b> ${e.p.map(m=>MGN[m]).join(', ')}</p>${e.s.length?`<p><b>Hilft mit:</b> ${e.s.map(m=>MGN[m]).join(', ')}</p>`:''}<p><b>Ausrüstung:</b>${gK(e,myEq).length?'':' Ohne Geräte'}</p>${gK(e,myEq).length?`<p class="gl">${gLine(e)}</p>`:''}</div></div>
   ${b?`<p class="best">Deine Bestleistung: ${b.v} ${unit(e)} am ${new Date(b.t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})}</p>`:''}
   <h3>So geht’s</h3><ol>${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
   <h3>Darauf achten</h3><ul>${e.tips.map(s=>`<li>${s}</li>`).join('')}</ul>
@@ -891,7 +1032,7 @@ const ovl=b=>{const pr=[];for(let i=0;i<b.items.length;i++)for(let j=i+1;j<b.ite
   return pr.length?`<p class="ovl warn">Gleiche Hauptmuskeln: ${pr.join('; ')}. Für echten Wechsel tausch eine Übung aus.</p>`:`<p class="ovl ok">${ic('i-check')}Jede Übung trainiert andere Hauptmuskeln.</p>`};
 function itemHtml(bi,k,it,isC){
   const e=BY[it.ex],o=ttOpts(e),f=e.mode==='h'?'secs':'reps';
-  return `<div class="bi"><div class="bih">${isC?`<span class="lt">${LET[k]}</span>`:`<span class="eqi sm">${ic(leftIc(e))}</span>`}<b>${e.n}${e.side?' <small class="mut">je Seite</small>':''}</b>${isC?`<button class="icb" data-act="irm" data-b="${bi}" data-k="${k}" aria-label="${e.n} entfernen">${ic('i-x')}</button>`:''}</div>
+  return `<div class="bi"><div class="bih">${isC?`<span class="lt">${LET[k]}</span>`:`<span class="eqi sm">${ic(leftIc(e))}</span>`}<b>${e.n}${gIc(e)}${e.side?' <small class="mut">je Seite</small>':''}</b>${isC?`<button class="icb" data-act="irm" data-b="${bi}" data-k="${k}" aria-label="${e.n} entfernen">${ic('i-x')}</button>`:''}</div>
   ${o.length>1?`<div class="tt" role="group" aria-label="Ziel">${o.map(x=>`<button class="chip" data-act="tt" data-b="${bi}" data-k="${k}" data-v="${x}" aria-pressed="${it.tt===x}">${ttName(e,x)}</button>`).join('')}</div>`:''}
   ${it.tt!=='max'||wt(e)?`<div class="bif">${it.tt!=='max'?stp(bi,k,f,e.mode==='h'?'Sekunden':'Wiederholungen',it[f]):''}${wt(e)?`<input class="inp" id="ed-w-${bi}-${k}" data-b="${bi}" data-k="${k}" data-f="w" maxlength="20" placeholder="Gewicht, z. B. 8 kg" value="${esc(it.w)}" aria-label="Gewicht für ${e.n}">`:''}</div>`:''}</div>`;
 }
@@ -929,20 +1070,21 @@ let AC=null,TK=0,WL=null;
 function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
 function beep(f,d){if(!AC||!P.sound)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-async function wake(){try{if(navigator.wakeLock)WL=await navigator.wakeLock.request('screen')}catch(e){WL=null}}
-function sleepLock(){try{WL&&WL.release()}catch(e){}WL=null}
+async function wake(){if(NAT){try{NAT.awake(true)}catch(e){}return}try{if(navigator.wakeLock)WL=await navigator.wakeLock.request('screen')}catch(e){WL=null}}
+function sleepLock(){if(NAT){try{NAT.awake(false)}catch(e){}return}try{WL&&WL.release()}catch(e){}WL=null}
+const bars=dark=>{if(NAT)try{NAT.bars(dark?'dark':'app')}catch(e){}};
 const mkSteps=bl=>{const st=[];bl.forEach((b,bi)=>{const L=b.items.length;for(let r=1;r<=b.sets;r++)for(let k=0;k<L;k++)st.push({b:bi,k,r,rest:k<L-1?b.trans:b.rest})});if(st.length)st[st.length-1].rest=0;return st};
 function startWo(src){
   const blocks=(src.blocks||[]).map(normBlock).filter(Boolean);
   if(!blocks.length){snack('Dieser Plan hat noch keine Übungen.');return}
   unlock();const steps=mkSteps(blocks);
-  S.wo={pid:src.id,name:src.name,blocks,T:titles(blocks),steps,i:0,ph:'go',end:0,tot:0,left:null,last:0,up:0,s0:0,t0:Date.now(),t1:0,ni:null,done:steps.map(()=>0),got:steps.map(()=>null),inp:0,help:false};
+  S.wo={pid:src.id,name:src.name,blocks,T:titles(blocks),steps,i:0,ph:'go',end:0,tot:0,left:null,last:0,up:0,s0:0,t0:Date.now(),t1:0,ni:null,done:steps.map(()=>0),got:steps.map(()=>null),inp:0,help:false,nh:false};
   showWo();wake();
 }
 const cur=w=>{const st=w.steps[w.i],b=w.blocks[st.b],it=b.items[st.k];return{st,b,it,e:BY[it.ex],L:b.items.length,mx:isMax(it,st.r,b.sets)}};
 const sIdx=(w,b,k,r)=>w.steps.findIndex(s=>s.b===b&&s.k===k&&s.r===r);
-function showWo(){$('#wo').hidden=false;renderWo();if(S.wo&&(S.wo.ph==='work'||S.wo.ph==='rest'))startTick();hsync()}
-function closeWo(){stopTick();sleepLock();S.wo=null;if(S.rt&&S.rt.ctx==='wo')S.rt=null;$('#wo').hidden=true;render();hsync();hotSave()}
+function showWo(){$('#wo').hidden=false;bars(1);renderWo();if(S.wo&&(S.wo.ph==='work'||S.wo.ph==='rest'))startTick();hsync()}
+function closeWo(){stopTick();sleepLock();bars(0);S.wo=null;if(S.rt&&S.rt.ctx==='wo')S.rt=null;$('#wo').hidden=true;render();hsync();hotSave()}
 const ring=ph=>`<div class="ring ${ph}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" id="wo-arc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"/></svg><div><b id="wo-n"></b><span id="wo-u"></span></div></div>`;
 const aggW=w=>w.blocks.flatMap((b,bi)=>b.items.map((it,k)=>{const idx=w.steps.map((s,j)=>s.b===bi&&s.k===k?j:-1).filter(j=>j>=0);return{ex:it.ex,n:BY[it.ex].n,tt:it.tt,sets:b.sets,done:idx.filter(j=>w.done[j]).length,reps:it.reps,secs:it.secs,w:it.w,got:idx.filter(j=>w.done[j]&&w.got[j]!=null).map(j=>w.got[j]),b:bi}}));
 function renderWo(){
@@ -961,11 +1103,13 @@ function renderWo(){
     <div class="wrow">${all?'':'<button class="btn" data-act="w-resume">Weiter trainieren</button>'}<button class="btn" data-act="w-discard">${done?'Verwerfen':'Schließen'}</button></div>
     <ul class="sum">${w.blocks.map((b,bi)=>`<li class="h">${w.T[bi]}</li>`+ag.filter(x=>x.b===bi).map(x=>`<li><span>${x.n}</span><b>${x.done} / ${x.sets}${x.got.length?' · '+x.got.join(' · ')+' '+unit(BY[x.ex]):''}</b></li>`).join('')).join('')}</ul>`;
   }else if(w.ph==='rest'){
-    const{st,e}=cur(w),ns=w.steps[w.ni],nb=w.blocks[ns.b],nit=nb.items[ns.k],nL=nb.items.length,trans=ns.b===st.b&&ns.r===st.r,g=w.got[w.i];
+    const{st,e}=cur(w),ns=w.steps[w.ni],nb=w.blocks[ns.b],nit=nb.items[ns.k],nL=nb.items.length,trans=ns.b===st.b&&ns.r===st.r,g=w.got[w.i],ne=BY[nit.ex],gl=gLine(ne);
     $('#wo-t').textContent=w.T[ns.b]+' · Block '+(ns.b+1)+' von '+w.blocks.length;
     h=`<p class="wo-k">${trans?'Wechsel':'Pause'}</p><h2>${trans?'Weiter zu '+LET[ns.k]:ns.b!==st.b?'Gleich: '+w.T[ns.b]:'Durchatmen'}</h2>
-    ${g!=null?`<p class="fb">Geschafft: ${g} ${unit(e)}</p>`:''}${ring('rest')}
-    <div class="nx">Als Nächstes: ${nL>1?'<b>'+LET[ns.k]+'</b> · ':''}<b>${BY[nit.ex].n}</b><br>${nL>1?'Runde':'Satz'} ${ns.r} von ${nb.sets} · ${isMax(nit,ns.r,nb.sets)?(BY[nit.ex].mode==='h'?'so lange wie möglich':'bis zur Erschöpfung'):tgt(nit)}${nit.w?' · '+esc(nit.w):''}</div>
+    ${g!=null?`<p class="fb">Geschafft: ${g} ${unit(e)}</p>`:''}${ring('rest'+(w.nh?' sm':''))}
+    <div class="nx">Als Nächstes: ${nL>1?'<b>'+LET[ns.k]+'</b> · ':''}<b>${ne.n}</b><br>${nL>1?'Runde':'Satz'} ${ns.r} von ${nb.sets} · ${isMax(nit,ns.r,nb.sets)?(ne.mode==='h'?'so lange wie möglich':'bis zur Erschöpfung'):tgt(nit)}${nit.w?' · '+esc(nit.w):''}
+    ${gl?`<p class="wg">${gl}</p>`:''}<button class="nxb" data-act="w-nh" aria-expanded="${!!w.nh}">${w.nh?'Anleitung ausblenden':'Anleitung lesen'}${ic(w.nh?'i-up':'i-down')}</button>
+    ${w.nh?`<div class="nxh"><ol>${ne.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p>${ne.tips.join(' ')}</p></div>`:''}</div>
     <div class="wrow"><button class="btn" data-act="w-add">+15 s</button><button class="btn" data-act="w-pause" id="w-pz">Anhalten</button></div>
     <button class="btn pri" data-act="w-next">${ic('i-next')}${trans?'Jetzt wechseln':'Pause überspringen'}</button>`;
   }else if(w.ph==='input'){
@@ -980,7 +1124,8 @@ function renderWo(){
     const rd=r=>b.items.every((x,k)=>w.done[sIdx(w,st.b,k,r)]);
     h=`<p class="wo-k">${b.sets===1?'Ein Durchgang':L>1?'Runde '+st.r+' von '+b.sets:'Satz '+st.r+' von '+b.sets}${mx?' · bis zur Erschöpfung':''}${it.w?' · '+esc(it.w):''}</p>`;
     if(L>1)h+=`<div class="abc">${b.items.map((x,k)=>`<span class="${k===st.k?'on':''}${w.done[sIdx(w,st.b,k,st.r)]?' ok':''}"><i>${LET[k]}</i>${BY[x.ex].n}</span>`).join('')}</div>`;
-    h+=`<h2>${e.n}</h2>${b.sets>1?`<div class="dots" aria-label="${L>1?'Runden':'Sätze'}">${Array.from({length:b.sets},(_,j)=>`<i class="${(L>1?rd(j+1):w.done[sIdx(w,st.b,0,j+1)])?'on':''}"></i>`).join('')}</div>`:''}${ring(w.ph)}`;
+    const gl=gLine(e);
+    h+=`<h2>${e.n}</h2>${gl?`<p class="wg">${gl}</p>`:''}${b.sets>1?`<div class="dots" aria-label="${L>1?'Runden':'Sätze'}">${Array.from({length:b.sets},(_,j)=>`<i class="${(L>1?rd(j+1):w.done[sIdx(w,st.b,0,j+1)])?'on':''}"></i>`).join('')}</div>`:''}${ring(w.ph)}`;
     if(e.mode==='h')h+=w.ph==='work'?(w.up?`<button class="btn pri" data-act="w-stop">${ic('i-check')}Fertig – so lange gehalten</button>`:`<div class="wrow"><button class="btn" data-act="w-pause" id="w-pz">Anhalten</button><button class="btn" data-act="w-done">${ic('i-check')}Fertig</button></div>`):`<button class="btn pri" data-act="w-go">${ic('i-play')}${mx?'Stoppuhr starten':'Timer starten'}</button>`;
     else h+=`<button class="btn pri" data-act="${mx?'w-max':'w-done'}">${ic('i-check')}${mx?'Satz beendet':L>1?'Geschafft':'Satz geschafft'}</button>`;
     h+=`<div class="wrow"><button class="btn" data-act="w-prev"${w.i?'':' disabled'}>${ic('i-prev')}Zurück</button><button class="btn" data-act="w-help" aria-expanded="${w.help}">Anleitung</button><button class="btn" data-act="w-skip">Nächste${ic('i-next')}</button></div>`;
@@ -1028,7 +1173,7 @@ function setDone(got){
   if(w.i+1>=w.steps.length){finish();return}
   w.ni=w.i+1;const r=w.steps[w.i].rest;if(r>0)timer('rest',r);else advance();
 }
-function advance(){const w=S.wo;if(w.ni==null){finish();return}w.i=w.ni;w.ni=null;w.ph='go';w.up=0;w.end=0;w.left=null;w.help=false;stopTick();renderWo()}
+function advance(){const w=S.wo;if(w.ni==null){finish();return}w.i=w.ni;w.ni=null;w.ph='go';w.up=0;w.end=0;w.left=null;w.help=!!w.nh;stopTick();renderWo()}
 function finish(){const w=S.wo;stopTick();w.ph='end';w.up=0;w.t1=Date.now();const sets={};aggW(w).forEach(x=>addL(sets,x.ex,x.done));const sug={};Object.keys(sets).forEach(k=>{const v=sugOf(sets[k]);if(v)sug[k]=v});S.rt={ctx:'wo',rate:S.rt&&S.rt.ctx==='wo'?S.rt.rate:{},sets,sug,more:false};renderWo();$('#wo-body').scrollTop=0}
 function rtRender(){
   const R=S.rt;if(!R)return;const box=R.ctx==='wo'?$('#wo-body'):$('#sheet-body');if(!box)return;
@@ -1134,7 +1279,7 @@ const ACT={
     let km=0;if(x.kind==='cardio'&&String(x.km).trim()){km=Math.round(parseFloat(String(x.km).replace(',','.'))*100)/100;if(!(km>0&&km<1000)){snack('Bitte die Strecke in Kilometern eingeben.');return}}
     const old=D.logs.find(l=>l.id===x.id)||{},name=(x.name||'').trim()||(x.kind==='cardio'?SPN[x.sport]:'Training');
     store.saveLog({id:x.id,kind:x.kind,sport:x.kind==='cardio'?x.sport:'',plan:name.slice(0,40),planId:old.planId||'',start:st,end:st+min*60000,dur:min*60,km,note:String(x.note||'').trim().slice(0,120),rate:clean(R.rate),items:old.items||[]});
-    const nw=x.isNew;closeSheet();wsnack(nw?'Training erfasst, die Belastung ist aktualisiert.':'Training gespeichert.')},
+    const nw=x.isNew;closeSheet();snack(nw?'Training erfasst, die Belastung ist aktualisiert.':'Training gespeichert.')},
   extdel:()=>{const x=S.ext;if(!x)return;const old=D.logs.find(l=>l.id===x.id);closeSheet();if(!old)return;store.delLog(old.id);snack('Training gelöscht.',()=>store.saveLog(old))},
   'w-go':()=>{const w=S.wo,{it,e,mx}=cur(w);beep(660,.1);if(mx){w.ph='work';w.up=1;w.s0=Date.now();renderWo();startTick()}else timer('work',e.side?it.secs*2+5:it.secs)},
   'w-stop':()=>{const w=S.wo;setDone(Math.max(1,Math.floor((Date.now()-w.s0)/1000)))},
@@ -1148,41 +1293,50 @@ const ACT={
   'w-skip':()=>{const w=S.wo;if(w.ph==='rest'){advance();return}if(w.i+1<w.steps.length)jump(w.i+1);else finish()},
   'w-prev':()=>{const w=S.wo;if(w.i>0)jump(w.i-1)},
   'w-help':()=>{S.wo.help=!S.wo.help;renderWo()},
+  'w-nh':()=>{const w=S.wo;w.nh=!w.nh;renderWo()},
   'w-snd':()=>{P.sound=!P.sound;savePrefs();unlock();renderWo()},
   'w-end':()=>{const w=S.wo;if(w.ph==='end'){ACT['w-discard']();return}if(w.done.some(x=>x)){finish();return}const o=w;closeWo();snack('Training abgebrochen.',()=>{S.wo=o;showWo()})},
   'w-resume':()=>{const w=S.wo;w.t1=0;const j=w.done.findIndex(x=>!x);jump(j<0?w.i:j)},
-  'w-save':()=>{const w=S.wo,end=w.t1||Date.now();store.saveLog({id:uid(),kind:'app',plan:w.name,planId:w.pid||'',start:w.t0,end,dur:Math.round((end-w.t0)/1000),rate:clean(S.rt?S.rt.rate:{}),items:aggW(w).filter(x=>x.done>0).map(({b,...x})=>x)});closeWo();go('home');wsnack('Training gespeichert, die Belastung ist aktualisiert.')},
+  'w-save':()=>{const w=S.wo,end=w.t1||Date.now();store.saveLog({id:uid(),kind:'app',plan:w.name,planId:w.pid||'',start:w.t0,end,dur:Math.round((end-w.t0)/1000),rate:clean(S.rt?S.rt.rate:{}),items:aggW(w).filter(x=>x.done>0).map(({b,...x})=>x)});closeWo();go('home');snack('Training gespeichert, die Belastung ist aktualisiert.')},
   'w-discard':()=>{const o=S.wo,had=o.done.some(x=>x);closeWo();if(had)snack('Training verworfen.',()=>{S.wo=o;showWo()})},
   logmore:()=>{LOGN+=50;rLog()},
-  exp:()=>{/*<claude>*/if(INCLAUDE){if(!DLNS)return;const f=expFile();DLNS.save({filename:f.name,data:f}).then(()=>snack('Sicherung gespeichert: '+f.name),e=>{const c=e&&e.code;if(c==='declined')return;snack(c==='host_unavailable'?'Die Claude-App kann hier keine Dateien speichern. Öffne Heimtraining dafür im Browser.':'Die Sicherung konnte nicht gespeichert werden.')});return}/*</claude>*/
+  exp:()=>{if(NAT){try{NAT.save(expName(),JSON.stringify(backup(),null,1))}catch(e){snack('Die Sicherung konnte nicht gespeichert werden.')}return}/*<claude>*/if(INCLAUDE){if(!DLNS)return;const f=expFile();DLNS.save({filename:f.name,data:f}).then(()=>snack('Sicherung gespeichert: '+f.name),e=>{const c=e&&e.code;if(c==='declined')return;snack(c==='host_unavailable'?'Die Claude-App kann hier keine Dateien speichern. Öffne Heimtraining dafür im Browser.':'Die Sicherung konnte nicht gespeichert werden.')});return}/*</claude>*/
     try{const f=expFile(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);snack('Sicherung wird gespeichert: '+f.name)}catch(e){snack('Die Sicherung konnte nicht gespeichert werden.')}},
   share:()=>{let f;try{f=expFile()}catch(e){return}navigator.share({files:[f],title:'Heimtraining-Sicherung'}).catch(e=>{if(!e||e.name!=='AbortError')snack('Teilen hat nicht geklappt.')})},
   imp:()=>{const i=$('#imp-file');i.value='';i.click()},
-  impok:()=>{const x=S.imp;if(!x)return;x.plans.forEach(p=>upsert(D.plans,p));x.logs.forEach(l=>upsert(D.logs,l));
-    if(D.mode==='db'||D.mode==='wait'){x.plans.forEach(p=>persist('plan',p.id,p));x.logs.forEach(l=>persist('log',l.id,l))}else saveLocal();
+  impok:()=>{const x=S.imp;if(!x)return;x.plans.forEach(p=>upsert(D.plans,p));x.logs.forEach(l=>upsert(D.logs,l));x.wts.forEach(w=>upsert(D.weights,w));
+    if(D.mode==='db'||D.mode==='wait'){x.plans.forEach(p=>persist('plan',p.id,p));x.logs.forEach(l=>persist('log',l.id,l));x.wts.forEach(w=>persist('weight',w.id,w))}else saveLocal();
     if(x.prefs&&Array.isArray(x.prefs.myEq)&&!myEq.length){myEq=x.prefs.myEq.filter(k=>EQ[k]);savePrefs()}
-    closeSheet();render();snack(x.plans.length+(x.plans.length===1?' Plan und ':' Pläne und ')+x.logs.length+(x.logs.length===1?' Training':' Trainings')+' übernommen.')},
-  wsend:()=>wsend(),
-  wcopy:()=>wcopy(),
+    closeSheet();render();snack(x.plans.length+(x.plans.length===1?' Plan, ':' Pläne, ')+x.logs.length+(x.logs.length===1?' Training und ':' Trainings und ')+x.wts.length+(x.wts.length===1?' Gewichtseintrag':' Gewichtseinträge')+' übernommen.')},
+  wmode:d=>{const m=S.wm;m.mode=d.k;if(d.k==='m'&&m.y==null){const n=new Date();m.y=n.getFullYear();m.m=n.getMonth()}rWt()},
+  wmon:d=>{const m=S.wm,t=new Date(m.y,m.m+(+d.d),1);m.y=t.getFullYear();m.m=t.getMonth();rWt();refocus(`#w-mnav [data-d="${d.d}"]`)},
+  wnew:()=>openWt(null),
+  wedit:d=>openWt(d.id),
+  wtsave:()=>{const x=S.wt;if(!x)return;const raw=($('#wt-kg').value||'').trim().replace(/\s/g,'').replace(',','.'),d=$('#wt-date').value,today=ago(0);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today){wtHint('Bitte ein Datum bis heute wählen.');return}
+    const v=/^\d{2,3}(\.\d{0,3})?$/.test(raw)?parseFloat(raw):NaN;
+    if(!(v>=20&&v<=350)){wtHint('Bitte das Gewicht in Kilogramm eingeben, zum Beispiel 82,35.');$('#wt-kg').focus();return}
+    const kg=r05(v),ref=wRef(d,x.orig),lim=ref?Math.min(15,2.5+0.1*ref.gap):99;
+    if(ref&&Math.abs(kg-ref.kg)>lim&&!x.warn){x.warn=1;wtHint(`Das sind ${fmtKg(Math.abs(kg-ref.kg))} kg ${kg>ref.kg?'mehr':'weniger'} als ${dAm(ref.d)}. Tippfehler? Wenn es stimmt, tippe noch einmal auf „Trotzdem speichern“.`);setT('#wt-ok','Trotzdem speichern');return}
+    const was=D.weights.find(w=>w.id===d)||null,moved=x.orig&&x.orig!==d?D.weights.find(w=>w.id===x.orig)||null:null;
+    store.saveW({id:d,d,kg,t:Date.now()});if(moved)store.delW(moved.id);closeSheet();
+    const rd=Math.abs(kg-v)>0.0001?' (auf 0,05 kg gerundet)':'';
+    snack(fmtKg(kg)+' kg '+dAm(d)+' gespeichert'+rd+'.',()=>{if(was)store.saveW(was);else store.delW(d);if(moved)store.saveW(moved)})},
+  wtdel:()=>{const x=S.wt;if(!x)return;const o=D.weights.find(w=>w.id===x.orig);closeSheet();if(!o)return;store.delW(o.id);snack('Eintrag '+dAm(o.d)+' gelöscht.',()=>store.saveW(o))},
   inst:()=>{const e=INST;if(!e)return;INST=null;try{e.prompt();e.userChoice.finally(render)}catch(err){render()}}
 };
-const CANSHARETXT=!INCLAUDE&&!!navigator.share;
-const wmark=()=>{if(!P.wsent){P.wsent=1;savePrefs()}};
-function wsend(){navigator.share({text:wline()}).then(wmark,e=>{if(!e||e.name!=='AbortError')snack('Teilen hat nicht geklappt. Kopiere die Widget-Daten stattdessen.')})}
-function wcopy(){const t=wline(),show=()=>{S.sheet='wline';openSheet(`<div class="shd"><h2>Widget-Daten</h2><button class="icb" data-act="close" aria-label="Schließen">${ic('i-x')}</button></div><p class="hint">Kopiere diese Zeile und füge sie im Widget über das Einfügen-Symbol ein.</p><textarea class="inp wln" readonly rows="4">${esc(t)}</textarea><div class="foot"><button class="btn pri" data-act="close">Fertig</button></div>`);const a=$('#sheet .wln');if(a){a.focus();a.select()}};
-  try{navigator.clipboard.writeText(t).then(()=>{wmark();snack('Kopiert. Im Widget auf das Einfügen-Symbol tippen.')},show)}catch(e){show()}}
-const wsnack=t=>P.wsent&&CANSHARETXT?snack(t,wsend,'Ans Widget'):snack(t);
-const backup=()=>({app:'heimtraining',version:1,exported:new Date().toISOString(),plans:D.plans,logs:D.logs,prefs:{myEq,sound:P.sound}});
-const expFile=()=>new File([JSON.stringify(backup(),null,1)],'heimtraining-sicherung-'+isoDay(Date.now())+'.json',{type:'application/json'});
+const backup=()=>({app:'heimtraining',version:2,exported:new Date().toISOString(),plans:D.plans,logs:D.logs,weights:D.weights,prefs:{myEq,sound:P.sound}});
+const expName=()=>'heimtraining-sicherung-'+isoDay(Date.now())+'.json';
+const expFile=()=>new File([JSON.stringify(backup(),null,1)],expName(),{type:'application/json'});
 async function readImp(f){
   let o=null;try{o=JSON.parse(await f.text())}catch(e){}
-  const plans=(o&&Array.isArray(o.plans)?o.plans:[]).map(p=>normPlan(p)).filter(Boolean),logs=(o&&Array.isArray(o.logs)?o.logs:[]).map(l=>normLog(l)).filter(Boolean);
-  if(!plans.length&&!logs.length){snack('In dieser Datei stecken keine Pläne oder Trainings.');return}
-  const np=plans.filter(p=>!D.plans.some(x=>x.id===p.id)).length,nl=logs.filter(l=>!D.logs.some(x=>x.id===l.id)).length;
-  S.imp={plans,logs,prefs:o.prefs||null};S.sheet='imp';
+  const plans=(o&&Array.isArray(o.plans)?o.plans:[]).map(p=>normPlan(p)).filter(Boolean),logs=(o&&Array.isArray(o.logs)?o.logs:[]).map(l=>normLog(l)).filter(Boolean),wts=(o&&Array.isArray(o.weights)?o.weights:[]).map(w=>normW(w)).filter(Boolean);
+  if(!plans.length&&!logs.length&&!wts.length){snack('In dieser Datei stecken keine Pläne, Trainings oder Gewichtseinträge.');return}
+  const np=plans.filter(p=>!D.plans.some(x=>x.id===p.id)).length,nl=logs.filter(l=>!D.logs.some(x=>x.id===l.id)).length,nw=wts.filter(w=>!D.weights.some(x=>x.id===w.id)).length;
+  S.imp={plans,logs,wts,prefs:o.prefs||null};S.sheet='imp';
   openSheet(`<div class="shd"><h2>Sicherung laden</h2><button class="icb" data-act="close" aria-label="Schließen">${ic('i-x')}</button></div>
-  <div class="imp"><b>${esc(f.name)}</b>${plans.length} ${plans.length===1?'Plan':'Pläne'} · ${logs.length} ${logs.length===1?'Training':'Trainings'}${o.exported?' · vom '+esc(new Date(o.exported).toLocaleDateString('de-DE')):''}</div>
-  <p class="hint">Neu sind ${np} ${np===1?'Plan':'Pläne'} und ${nl} ${nl===1?'Training':'Trainings'}. Einträge, die es hier schon gibt, ersetzt die Version aus der Sicherung. Gelöscht wird nichts.</p>
+  <div class="imp"><b>${esc(f.name)}</b>${plans.length} ${plans.length===1?'Plan':'Pläne'} · ${logs.length} ${logs.length===1?'Training':'Trainings'} · ${wts.length} ${wts.length===1?'Gewichtseintrag':'Gewichtseinträge'}${o.exported?' · vom '+esc(new Date(o.exported).toLocaleDateString('de-DE')):''}</div>
+  <p class="hint">Neu sind ${np} ${np===1?'Plan':'Pläne'}, ${nl} ${nl===1?'Training':'Trainings'} und ${nw} ${nw===1?'Gewichtseintrag':'Gewichtseinträge'}. Einträge, die es hier schon gibt, ersetzt die Version aus der Sicherung. Gelöscht wird nichts.</p>
   <div class="foot"><button class="btn" data-act="close">Abbrechen</button><button class="btn pri" data-act="impok">${ic('i-check')}Übernehmen</button></div>`);
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='imp-file'&&t.files&&t.files[0])readImp(t.files[0])});
@@ -1192,11 +1346,13 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='pk-q'&&S.pk){S.pk.q=t.value;rPk()}
   else if(t.id==='ed-name'&&S.draft)S.draft.name=t.value;
   else if(t.id&&t.id.startsWith('ext-')&&S.ext){const f=t.id.slice(4);if(f in S.ext){S.ext[f]=t.value;if(f==='min'){updSug();rtRender()}else if(f==='date'||f==='time')rtRender()}}
+  else if(t.id==='wt-date'&&S.wt)wtHint();
+  else if(t.id==='wt-kg'&&S.wt&&S.wt.warn){S.wt.warn=0;setT('#wt-ok','Speichern');wtHint()}
   else if(t.dataset.f==='w'&&S.draft){const b=S.draft.blocks[+t.dataset.b],it=b&&b.items[+t.dataset.k];if(it)it.w=t.value}
 });
 $('#main').addEventListener('scroll',e=>{e.currentTarget._sc=1},{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)ACT.close()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.wo){wake();updT()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)ACT.close();else if(e.key==='Enter'&&e.target.id==='wt-kg'){e.preventDefault();ACT.wtsave()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(S.wo){wake();updT()}natPull();render()});
 /*<claude>*/addEventListener('claude:export',e=>{try{e.detail.setRows('#exlist',EX.map(x=>({'Übung':x.n,'Art':CAT[x.cat][0],'Ausrüstung':eqTxt(x),'Hauptmuskeln':x.p.map(m=>MGN[m]).join(', '),'Hilfsmuskeln':x.s.map(m=>MGN[m]).join(', '),'Niveau':LV[x.lv],'So geht’s':x.steps.join(' '),'Darauf achten':x.tips.join(' '),'Leichter':x.easy,'Schwerer':x.hard})))}catch(err){}});/*</claude>*/
 
 /* ---------- Start ---------- */
@@ -1206,21 +1362,21 @@ let HOTT=0;const hotSoon=()=>{clearTimeout(HOTT);HOTT=setTimeout(hotSave,1500)};
 function hotLoad(){const x=LS.get(HOTK,null);return x&&x.d&&Date.now()-x.t<12*36e5?x.d:null}
 addEventListener('pagehide',()=>hotSave());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hotSave()});
-addEventListener('storage',e=>{if(e.key!=='ht.data'||D.mode!=='local')return;const L=LS.get('ht.data',null);if(!L)return;D.plans=(L.plans||[]).map(p=>normPlan(p)).filter(Boolean);D.logs=(L.logs||[]).map(l=>normLog(l)).filter(Boolean);render()});
+addEventListener('storage',e=>{if(e.key!=='ht.data'||D.mode!=='local')return;const L=LS.get('ht.data',null);if(!L)return;D.plans=(L.plans||[]).map(p=>normPlan(p)).filter(Boolean);D.logs=(L.logs||[]).map(l=>normLog(l)).filter(Boolean);D.weights=(L.weights||[]).map(w=>normW(w)).filter(Boolean);render()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;render()});
 addEventListener('appinstalled',()=>{INST=null;render()});
 if(PWA&&TOP&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /*<claude>*/if(INCLAUDE)window.claude.use('downloads').then(x=>{DLNS=x||null;render()},()=>{});/*</claude>*/
 function boot(d){
   d=d||{};
-  if(['home','ex','plans','log'].includes(d.view))S.view=d.view;
+  if(['home','ex','plans','log','wt'].includes(d.view))S.view=d.view;
   go(S.view);
   if(d.wo&&Array.isArray(d.wo.steps)&&Array.isArray(d.wo.blocks)&&d.wo.blocks.every(b=>b.items.every(it=>BY[it.ex]))){S.wo=d.wo;showWo()}
   if(d.rt&&d.rt.rate&&d.rt.sets&&d.rt.sug)S.rt=d.rt;
   if(S.wo&&S.wo.ph==='end'&&S.rt)rtRender();
   if(d.draft&&Array.isArray(d.draft.blocks)){S.draft=d.draft;S.draft.blocks=S.draft.blocks.map(normBlock).filter(Boolean);S.orig=d.orig||'';renderEditor()}
   else if(d.ext&&d.ext.id&&S.rt&&S.rt.ctx==='ext'){S.ext=d.ext;S.extOrig=d.extOrig||'';renderExt()}
-  init().then(()=>{const q=new URLSearchParams(location.search);if(q.get('a')==='erfassen'){if(TOP)history.replaceState(history.state,'',location.pathname);if(!S.wo&&$('#sheet').hidden)openExt(null)}});
+  init().then(()=>{const q=new URLSearchParams(location.search),a=q.get('a');if(a==='erfassen'||a==='gewicht'||a==='gewicht-neu'){if(TOP)history.replaceState(history.state,'',location.pathname);if(!S.wo&&$('#sheet').hidden){if(a==='erfassen')openExt(null);else HTOpen(a==='gewicht'?'weight':'weight-new')}}});
 }
 const H=window.claude&&window.claude.hot;
 if(H&&H.snapshot)H.snapshot(hotData);

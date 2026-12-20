@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="acc">#9BE15D</color>
+    <color name="char">#17181C</color>
+    <!-- Widget: immer dunkel, wie die Trainingskarte der App -->
+    <color name="w_ground">#16181A</color>
+    <color name="w_ink">#F1F2EE</color>
+    <color name="w_soft">#B9BDB5</color>
+    <color name="w_box">#2E3337</color>
+    <color name="w_on">#10210A</color>
+</resources>

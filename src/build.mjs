@@ -20,11 +20,13 @@ const FONTS = JSON.parse(fs.readFileSync(path.join(SRC, 'fonts.json'), 'utf8'));
 const PRELOAD = (process.env.PRELOAD ?? 'barlow-400,barlow-condensed-700').split(',').filter(Boolean)
   .map(f => `<link rel="preload" href="fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
 
-function prepare(pwa) {
+// mode: 'pwa' (GitHub Pages), 'native' (Android-App: wie pwa, aber ohne Manifest und Service Worker), sonst Claude
+function prepare(mode) {
+  const pwa = mode === 'pwa' || mode === 'native' || mode === true;
   let h = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
     .replaceAll('%CORE%', FONTS.core).replaceAll('%EXT%', FONTS.ext)
     .replace('<!--preload-->', PRELOAD);
-  h = pwa ? h.replace(/<!--\/?pwa-->\n?/g, '') : h.replace(/<!--pwa-->[\s\S]*?<!--\/pwa-->\n?/, '');
+  h = pwa && mode !== 'native' ? h.replace(/<!--\/?pwa-->\n?/g, '') : h.replace(/<!--pwa-->[\s\S]*?<!--\/pwa-->\n?/, '');
   if (pwa) h = h.replace(/<meta name="claude:search"[^>]*>\n?/, '') // nur für die Suche in Claude
     .replace(/\/\*<claude>\*\/[\s\S]*?\/\*<\/claude>\*\//g, '')  // Teile, die nur in Claude laufen
     .replace(/\/\*<pwa>([\s\S]*?)<\/pwa>\*\//g, '$1');
@@ -45,7 +47,7 @@ const size = f => fs.statSync(f).size;
 // 1. Fassung für GitHub Pages
 // Zeilenumbrüche, die nur der Lesbarkeit der HTML-Vorlagen im Quelltext dienen, entfernen
 const tidy = h => h.replace(/(>|\})\\n\s*(<|\$\{)/g, '$1$2');
-const html = tidy(await minify(prepare(true), MIN));
+const html = tidy(await minify(prepare('pwa'), MIN));
 write(path.join(OUT, 'index.html'), html);
 fs.copyFileSync(path.join(SRC, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest'));
 write(path.join(OUT, '.nojekyll'), '');
@@ -61,10 +63,26 @@ write(path.join(OUT, 'sw.js'), fs.readFileSync(path.join(SRC, 'sw.template.js'),
   .replace('%VERSION%', version).replace('%FILES%', JSON.stringify(['./', ...core])));
 console.log('docs/ fertig, Version', version, '| index.html', size(path.join(OUT, 'index.html')), 'Bytes');
 
-// 3. Fassung für Claude (ohne Manifest und Service Worker, Daten im Claude-Konto, nicht verkleinert)
+// 3. Fassung für die Android-App: Webseite und Schriften als Assets, dazu die Körperfigur fürs Widget
+const AND = path.join(ROOT, 'android', 'app', 'src', 'main', 'assets');
+if (fs.existsSync(path.dirname(AND))) {
+  const www = path.join(AND, 'www');
+  fs.rmSync(www, { recursive: true, force: true });
+  write(path.join(www, 'index.html'), tidy(await minify(prepare('native'), MIN)));
+  fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(OUT, 'fonts'))) if (f.endsWith('.woff2')) fs.copyFileSync(path.join(OUT, 'fonts', f), path.join(www, 'fonts', f));
+  // Formen der Figur aus derselben Quelle wie in der App (FF vorne, FB hinten; gespiegelte Hälften schon ausgerechnet)
+  const src = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+  const a = src.indexOf('const mir='), b = src.indexOf('function fig(');
+  const fig = new Function(src.slice(a, b) + '; return {front: FF, back: FB};')();
+  write(path.join(AND, 'figure.json'), JSON.stringify(fig));
+  console.log('Android-Assets fertig | index.html', size(path.join(www, 'index.html')), 'Bytes, Figur', fig.front.length + fig.back.length, 'Formen');
+}
+
+// 4. Fassung für Claude (ohne Manifest und Service Worker, Daten im Claude-Konto, nicht verkleinert)
 if (CLAUDE_OUT) {
   // lesbar lassen: diese Fassung wird in Claude weiterbearbeitet
-  write(path.join(CLAUDE_OUT, 'index.html'), prepare(false));
+  write(path.join(CLAUDE_OUT, 'index.html'), prepare('claude'));
   fs.mkdirSync(path.join(CLAUDE_OUT, 'fonts'), { recursive: true });
   for (const f of fs.readdirSync(path.join(OUT, 'fonts'))) fs.copyFileSync(path.join(OUT, 'fonts', f), path.join(CLAUDE_OUT, 'fonts', f));
   console.log('Claude-Fassung in', CLAUDE_OUT, '| index.html', size(path.join(CLAUDE_OUT, 'index.html')), 'Bytes');

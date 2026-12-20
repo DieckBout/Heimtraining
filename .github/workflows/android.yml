@@ -1,0 +1,94 @@
+# Baut die Android-App, testet sie im Emulator und stellt sie als Download bereit:
+# https://github.com/DieckBout/Heimtraining/releases/latest/download/Heimtraining.apk
+name: Android-App
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: App bauen
+        run: gradle -p android --no-daemon assembleRelease assembleDebug -PvCode=${{ github.run_number }}
+
+      - name: Emulator vorbereiten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test im Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android/ci/emulator.sh
+
+      - name: Bildschirmfotos und Protokoll
+        if: always()
+        run: |
+          pip install --quiet pillow || true
+          python3 - <<'PY'
+          import base64, glob, io, os
+          try:
+              from PIL import Image
+          except Exception:
+              Image = None
+          for f in sorted(glob.glob('shots/*.png')):
+              data = open(f, 'rb').read()
+              if Image:
+                  im = Image.open(io.BytesIO(data)).convert('RGB')
+                  im = im.resize((540, round(im.height * 540 / im.width)))
+                  b = io.BytesIO(); im.save(b, 'JPEG', quality=78); data = b.getvalue()
+              print('=== BILD', os.path.basename(f), len(data))
+              s = base64.b64encode(data).decode()
+              for i in range(0, len(s), 4000):
+                  print('B64 ' + s[i:i + 4000])
+              print('=== ENDE')
+          PY
+          for f in shots/*.txt; do echo "=== TEXT $f"; cat "$f"; echo "=== ENDE"; done
+
+      - name: Als Download bereitstellen
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Heimtraining.apk
+          NOTES="Heimtraining für Android, Version 1.0.${{ github.run_number }} vom $(date +%d.%m.%Y). Installieren: Heimtraining.apk auf dem Handy herunterladen und öffnen."
+          if gh release view app >/dev/null 2>&1; then
+            gh release upload app Heimtraining.apk --clobber
+            gh release edit app --title "Heimtraining für Android" --notes "$NOTES" --latest
+          else
+            gh release create app Heimtraining.apk --title "Heimtraining für Android" --notes "$NOTES" --latest
+          fi
+
+      - name: Alten Testzweig entfernen
+        if: github.ref == 'refs/heads/main'
+        run: git push origin --delete probe-ci || true
