@@ -252,6 +252,8 @@ h2.sec{font-size:28px;margin:30px 0 12px}
 .lmore{margin-top:12px}
 .dat{background:var(--card);border-radius:20px;padding:16px;margin-top:12px}.dat p{font-size:15px;color:var(--mute);margin-bottom:12px}.dat p b{color:var(--ink)}
 .dat .tb{flex-direction:column}.dat .tb .btn{width:100%;background:var(--bg)}.dat .tb .btn.pri{background:var(--acc)}
+.dat .wtx{margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}.dat .wtx b{color:var(--ink)}
+.wln{min-height:110px;padding:12px 14px;font:14px/1.4 ui-monospace,monospace;resize:none;word-break:break-all}
 .imp{background:var(--card);border-radius:16px;padding:14px 16px;margin:4px 0 8px}.imp b{display:block;font-size:18px}
 .dt{flex:none;width:54px;text-align:center;background:var(--card);border-radius:12px;padding:6px 0;font-weight:700;line-height:1.15}
 .dt small{display:block;font-weight:600;color:var(--mute);font-size:13px}
@@ -672,10 +674,7 @@ const store={
   delLog(id){D.logs=D.logs.filter(l=>l.id!==id);render();persist('log',id,null)}
 };
 const mine=()=>D.plans.slice().sort((a,b)=>(a.created||0)-(b.created||0));
-/*<claude>*/
-/* Zusammenfassung für das Widget */
-const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
-const snapOK={p:0,l:0,d:0};let snapLast=null,snapT=0;
+/* Zusammenfassung für das Widget: letzte 2 Wochen, diese und nächste Woche, Belastung */
 function snapData(){
   const now=Date.now(),today=isoDay(now),mon=monday(new Date()),from=new Date(mon);from.setDate(from.getDate()-14);
   const plans=mine().filter(p=>p.days.length),doneDays=new Set(D.logs.map(l=>isoDay(l.start)));let days='',nextDay='',nextName='';
@@ -684,6 +683,11 @@ function snapData(){
   const Lv=levels(D.logs,now);
   return{days,daysFrom:isoDay(+from),nextDay,nextName,heat:MG.map(([k])=>Lv[k]).join(''),heatDay:today};
 }
+/* Zeile für das Widget „Training und Belastung“: geht per Teilen oder Kopieren hinüber, ganz ohne Netz */
+const wline=()=>{const x=snapData(),wk=DAYS.map((_,k)=>mine().some(p=>p.days.includes(k))?'1':'0').join('');return'Heimtraining-Widget HT2|'+x.daysFrom+'|'+x.days+'|'+wk+'|'+x.heat+'|'+x.heatDay+'|'+(x.nextDay||'-')+'|'+String(x.nextName).replace(/[\r\n|]+/g,' ').trim().slice(0,40)};
+/*<claude>*/
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const snapOK={p:0,l:0,d:0};let snapLast=null,snapT=0;
 function snapSync(){
   if(D.mode!=='db'||!snapOK.p||!snapOK.l||!snapOK.d)return;clearTimeout(snapT);
   snapT=setTimeout(()=>{const s=snapData(),j=canon(s);if(j===snapLast)return;snapLast=j;const path=BASE+'/lists/widget/snap';queue(path,()=>DB.doc(path).set(s))},1500);
@@ -696,7 +700,7 @@ function mirror(){if(D.mode!=='db'||!snapOK.p||!snapOK.l)return;clearTimeout(MIR
 /*<pwa> const mirror=()=>{}; </pwa>*/
 async function init(){
   let r=null;
-  try{
+  /*<claude>*/try{
     const C=window.claude;
     if(C&&C.use){
       const M=LS.get('ht.mirror',null);
@@ -714,7 +718,7 @@ async function init(){
       DB.collection(BASE+'/lists/log').onSnapshot(s=>{D.logs=s.docs.map(d=>normLog(d.data(),d.id)).filter(Boolean);if(!s.metadata||!s.metadata.fromCache)snapOK.l=1;render()},e=>console.warn(e));
       DB.doc(BASE+'/lists/widget/snap').get().then(s=>{snapLast=s&&s.exists?canon(s.data()):null;snapOK.d=1;render()},e=>{console.warn(e);snapOK.d=1;render()});
     }catch(e){console.warn(e);D.ready=true;render()}
-  }else{
+  }else/*</claude>*/{
     if(D.mir){const keep=new Set(pend.map(a=>a[1]));D.plans=D.plans.filter(p=>!D.mir.ids.has(p.id)||keep.has(p.id));D.logs=D.logs.filter(l=>!D.mir.ids.has(l.id)||keep.has(l.id))}
     const L=LS.get('ht.data',null);
     D.mode=LS.set('ht.probe',1)?'local':'mem';
@@ -840,7 +844,9 @@ function rDat(){
   const n=D.plans.length,m=D.logs.length;
   const where=D.mode==='db'?'Pläne und Verlauf liegen in deinem Claude-Konto.':D.mode==='local'?'Pläne und Verlauf liegen nur auf diesem Gerät'+(PERS?' und sind vor dem automatischen Aufräumen des Browsers geschützt':'')+'. Speichere ab und zu eine Sicherung, vor allem vor einem Handywechsel.':D.mode==='mem'?'Speichern ist hier gerade nicht möglich.':'Speicher wird verbunden …';
   setH('#dat',`<p>${where}</p><p><b>${n} ${n===1?'Plan':'Pläne'} · ${m} ${m===1?'Training':'Trainings'}</b></p>
-  <div class="tb">${!INCLAUDE||DLNS?`<button class="btn" data-act="exp">${ic('i-dl')}Sicherung speichern</button>`:''}${CANSHARE?`<button class="btn" data-act="share">${ic('i-share')}Sicherung teilen</button>`:''}<button class="btn" data-act="imp">${ic('i-ul')}Sicherung laden</button>${INST?`<button class="btn pri" data-act="inst">${ic('i-plus')}Als App installieren</button>`:''}</div>`);
+  <div class="tb">${!INCLAUDE||DLNS?`<button class="btn" data-act="exp">${ic('i-dl')}Sicherung speichern</button>`:''}${CANSHARE?`<button class="btn" data-act="share">${ic('i-share')}Sicherung teilen</button>`:''}<button class="btn" data-act="imp">${ic('i-ul')}Sicherung laden</button>${INST?`<button class="btn pri" data-act="inst">${ic('i-plus')}Als App installieren</button>`:''}</div>
+  <p class="wtx"><b>Widget „Training und Belastung“</b><br>Das Widget der Claude-App bekommt seine Daten von hier, ohne Internet. ${CANSHARETXT?'Tippe auf „Ans Widget senden“ und wähle im Teilen-Menü das Widget.':'Kopiere die Widget-Daten und füge sie im Widget über das Einfügen-Symbol ein.'}</p>
+  <div class="tb">${CANSHARETXT?`<button class="btn pri" data-act="wsend">${ic('i-share')}Ans Widget senden</button>`:''}<button class="btn" data-act="wcopy">${ic('i-copy')}Widget-Daten kopieren</button></div>`);
 }
 
 /* ---------- Sheets ---------- */
@@ -1062,7 +1068,7 @@ function jump(i){const w=S.wo;stopTick();w.i=i;w.ph='go';w.up=0;w.end=0;w.left=n
 
 /* ---------- Snackbar ---------- */
 let snT=0,snU=null;
-function snack(t,undo){$('#snack-t').textContent=t;$('#snack-b').hidden=!undo;snU=undo||null;$('#snack').hidden=false;clearTimeout(snT);snT=setTimeout(()=>{$('#snack').hidden=true;snU=null},undo?6000:3000)}
+function snack(t,undo,lbl){$('#snack-t').textContent=t;$('#snack-b').hidden=!undo;$('#snack-b').textContent=lbl||'Rückgängig';snU=undo||null;$('#snack').hidden=false;clearTimeout(snT);snT=setTimeout(()=>{$('#snack').hidden=true;snU=null},undo?6000:3000)}
 $('#snack-b').addEventListener('click',()=>{const f=snU;snU=null;$('#snack').hidden=true;if(f)f()});
 
 /* ---------- Aktionen ---------- */
@@ -1128,7 +1134,7 @@ const ACT={
     let km=0;if(x.kind==='cardio'&&String(x.km).trim()){km=Math.round(parseFloat(String(x.km).replace(',','.'))*100)/100;if(!(km>0&&km<1000)){snack('Bitte die Strecke in Kilometern eingeben.');return}}
     const old=D.logs.find(l=>l.id===x.id)||{},name=(x.name||'').trim()||(x.kind==='cardio'?SPN[x.sport]:'Training');
     store.saveLog({id:x.id,kind:x.kind,sport:x.kind==='cardio'?x.sport:'',plan:name.slice(0,40),planId:old.planId||'',start:st,end:st+min*60000,dur:min*60,km,note:String(x.note||'').trim().slice(0,120),rate:clean(R.rate),items:old.items||[]});
-    const nw=x.isNew;closeSheet();snack(nw?'Training erfasst, die Belastung ist aktualisiert.':'Training gespeichert.')},
+    const nw=x.isNew;closeSheet();wsnack(nw?'Training erfasst, die Belastung ist aktualisiert.':'Training gespeichert.')},
   extdel:()=>{const x=S.ext;if(!x)return;const old=D.logs.find(l=>l.id===x.id);closeSheet();if(!old)return;store.delLog(old.id);snack('Training gelöscht.',()=>store.saveLog(old))},
   'w-go':()=>{const w=S.wo,{it,e,mx}=cur(w);beep(660,.1);if(mx){w.ph='work';w.up=1;w.s0=Date.now();renderWo();startTick()}else timer('work',e.side?it.secs*2+5:it.secs)},
   'w-stop':()=>{const w=S.wo;setDone(Math.max(1,Math.floor((Date.now()-w.s0)/1000)))},
@@ -1145,10 +1151,10 @@ const ACT={
   'w-snd':()=>{P.sound=!P.sound;savePrefs();unlock();renderWo()},
   'w-end':()=>{const w=S.wo;if(w.ph==='end'){ACT['w-discard']();return}if(w.done.some(x=>x)){finish();return}const o=w;closeWo();snack('Training abgebrochen.',()=>{S.wo=o;showWo()})},
   'w-resume':()=>{const w=S.wo;w.t1=0;const j=w.done.findIndex(x=>!x);jump(j<0?w.i:j)},
-  'w-save':()=>{const w=S.wo,end=w.t1||Date.now();store.saveLog({id:uid(),kind:'app',plan:w.name,planId:w.pid||'',start:w.t0,end,dur:Math.round((end-w.t0)/1000),rate:clean(S.rt?S.rt.rate:{}),items:aggW(w).filter(x=>x.done>0).map(({b,...x})=>x)});closeWo();go('home');snack('Training gespeichert, die Belastung ist aktualisiert.')},
+  'w-save':()=>{const w=S.wo,end=w.t1||Date.now();store.saveLog({id:uid(),kind:'app',plan:w.name,planId:w.pid||'',start:w.t0,end,dur:Math.round((end-w.t0)/1000),rate:clean(S.rt?S.rt.rate:{}),items:aggW(w).filter(x=>x.done>0).map(({b,...x})=>x)});closeWo();go('home');wsnack('Training gespeichert, die Belastung ist aktualisiert.')},
   'w-discard':()=>{const o=S.wo,had=o.done.some(x=>x);closeWo();if(had)snack('Training verworfen.',()=>{S.wo=o;showWo()})},
   logmore:()=>{LOGN+=50;rLog()},
-  exp:()=>{if(INCLAUDE){if(!DLNS)return;const f=expFile();DLNS.save({filename:f.name,data:f}).then(()=>snack('Sicherung gespeichert: '+f.name),e=>{const c=e&&e.code;if(c==='declined')return;snack(c==='host_unavailable'?'Die Claude-App kann hier keine Dateien speichern. Öffne Heimtraining dafür im Browser.':'Die Sicherung konnte nicht gespeichert werden.')});return}
+  exp:()=>{/*<claude>*/if(INCLAUDE){if(!DLNS)return;const f=expFile();DLNS.save({filename:f.name,data:f}).then(()=>snack('Sicherung gespeichert: '+f.name),e=>{const c=e&&e.code;if(c==='declined')return;snack(c==='host_unavailable'?'Die Claude-App kann hier keine Dateien speichern. Öffne Heimtraining dafür im Browser.':'Die Sicherung konnte nicht gespeichert werden.')});return}/*</claude>*/
     try{const f=expFile(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);snack('Sicherung wird gespeichert: '+f.name)}catch(e){snack('Die Sicherung konnte nicht gespeichert werden.')}},
   share:()=>{let f;try{f=expFile()}catch(e){return}navigator.share({files:[f],title:'Heimtraining-Sicherung'}).catch(e=>{if(!e||e.name!=='AbortError')snack('Teilen hat nicht geklappt.')})},
   imp:()=>{const i=$('#imp-file');i.value='';i.click()},
@@ -1156,8 +1162,16 @@ const ACT={
     if(D.mode==='db'||D.mode==='wait'){x.plans.forEach(p=>persist('plan',p.id,p));x.logs.forEach(l=>persist('log',l.id,l))}else saveLocal();
     if(x.prefs&&Array.isArray(x.prefs.myEq)&&!myEq.length){myEq=x.prefs.myEq.filter(k=>EQ[k]);savePrefs()}
     closeSheet();render();snack(x.plans.length+(x.plans.length===1?' Plan und ':' Pläne und ')+x.logs.length+(x.logs.length===1?' Training':' Trainings')+' übernommen.')},
+  wsend:()=>wsend(),
+  wcopy:()=>wcopy(),
   inst:()=>{const e=INST;if(!e)return;INST=null;try{e.prompt();e.userChoice.finally(render)}catch(err){render()}}
 };
+const CANSHARETXT=!INCLAUDE&&!!navigator.share;
+const wmark=()=>{if(!P.wsent){P.wsent=1;savePrefs()}};
+function wsend(){navigator.share({text:wline()}).then(wmark,e=>{if(!e||e.name!=='AbortError')snack('Teilen hat nicht geklappt. Kopiere die Widget-Daten stattdessen.')})}
+function wcopy(){const t=wline(),show=()=>{S.sheet='wline';openSheet(`<div class="shd"><h2>Widget-Daten</h2><button class="icb" data-act="close" aria-label="Schließen">${ic('i-x')}</button></div><p class="hint">Kopiere diese Zeile und füge sie im Widget über das Einfügen-Symbol ein.</p><textarea class="inp wln" readonly rows="4">${esc(t)}</textarea><div class="foot"><button class="btn pri" data-act="close">Fertig</button></div>`);const a=$('#sheet .wln');if(a){a.focus();a.select()}};
+  try{navigator.clipboard.writeText(t).then(()=>{wmark();snack('Kopiert. Im Widget auf das Einfügen-Symbol tippen.')},show)}catch(e){show()}}
+const wsnack=t=>P.wsent&&CANSHARETXT?snack(t,wsend,'Ans Widget'):snack(t);
 const backup=()=>({app:'heimtraining',version:1,exported:new Date().toISOString(),plans:D.plans,logs:D.logs,prefs:{myEq,sound:P.sound}});
 const expFile=()=>new File([JSON.stringify(backup(),null,1)],'heimtraining-sicherung-'+isoDay(Date.now())+'.json',{type:'application/json'});
 async function readImp(f){
@@ -1196,7 +1210,7 @@ addEventListener('storage',e=>{if(e.key!=='ht.data'||D.mode!=='local')return;con
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;render()});
 addEventListener('appinstalled',()=>{INST=null;render()});
 if(PWA&&TOP&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-if(INCLAUDE)window.claude.use('downloads').then(x=>{DLNS=x||null;render()},()=>{});
+/*<claude>*/if(INCLAUDE)window.claude.use('downloads').then(x=>{DLNS=x||null;render()},()=>{});/*</claude>*/
 function boot(d){
   d=d||{};
   if(['home','ex','plans','log'].includes(d.view))S.view=d.view;
