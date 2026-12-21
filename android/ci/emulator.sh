@@ -50,6 +50,14 @@ sleep 1
 adb shell am start -W -n $PKG/.MainActivity
 shot 09-start 3
 
+# 7b. Wischen zwischen den Bereichen und Tippen ganz unten am Rand (unter der Gestenleiste)
+adb shell input swipe 900 1500 250 1510 200
+shot 09b-gewischt 2
+adb shell input swipe 900 1500 250 1510 200
+shot 09c-gewischt 2
+adb shell input tap 970 2392
+shot 09d-unten-getippt 2
+
 # 8. Dunkles Design des Handys
 adb shell cmd uimode night yes
 sleep 3

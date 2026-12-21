@@ -53,6 +53,8 @@ public class MainActivity extends Activity {
     private String saveText, saveName;
     private boolean loaded, dark;
     private String openLater;
+    /** Höhe der Navigations- oder Gestenleiste in dp; die Leiste unten in der App reicht darunter bis an den Rand */
+    private volatile float nbDp;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -139,7 +141,14 @@ public class MainActivity extends Activity {
                 Insets b = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 Insets ime = ins.getInsets(WindowInsets.Type.ime());
                 top.getLayoutParams().height = b.top;
-                bottom.getLayoutParams().height = Math.max(b.bottom, ime.bottom);
+                // Mit Tastatur endet die Seite über der Tastatur, sonst reicht sie bis an den unteren Rand
+                boolean kb = ime.bottom > b.bottom;
+                bottom.getLayoutParams().height = kb ? ime.bottom : 0;
+                float nb = kb ? 0 : b.bottom / getResources().getDisplayMetrics().density;
+                if (nb != nbDp) {
+                    nbDp = nb;
+                    if (loaded) js("document.documentElement.style.setProperty('--nb','" + nb + "px')");
+                }
                 v.setPadding(b.left, 0, b.right, 0);
                 top.requestLayout();
                 bottom.requestLayout();
@@ -210,6 +219,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView v, String url) {
             loaded = true;
+            js("document.documentElement.style.setProperty('--nb','" + nbDp + "px')");
             if (openLater != null) {
                 js("window.HTOpen&&HTOpen('" + ("gewicht".equals(openLater) ? "weight" : "weight-new") + "')");
                 openLater = null;
@@ -315,6 +325,12 @@ public class MainActivity extends Activity {
                 InputMethodManager imm = getSystemService(InputMethodManager.class);
                 if (imm != null) imm.showSoftInput(web, InputMethodManager.SHOW_IMPLICIT);
             }, 150);
+        }
+
+        /** Höhe der Gestenleiste in dp (für die Leiste unten in der App) */
+        @JavascriptInterface
+        public float nb() {
+            return nbDp;
         }
 
         /** Leisten passend zur Ansicht: dunkel im Training */

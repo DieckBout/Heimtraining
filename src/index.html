@@ -94,7 +94,9 @@ p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit
 claude-header{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px;background:var(--acc);color:var(--on);flex:none}
 claude-header b{font:700 23px/1 "Barlow Condensed",Barlow,sans-serif}
 .sync{margin-left:auto;font-size:13px;font-weight:600}
-main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+main{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.view.sl{animation:sl .24s cubic-bezier(.2,.7,.3,1)}.view.sr{animation:sr .24s cubic-bezier(.2,.7,.3,1)}
+@keyframes sl{from{transform:translateX(26%);opacity:.25}}@keyframes sr{from{transform:translateX(-26%);opacity:.25}}
 .fig{display:block;width:100%;height:auto}
 .fig .z0{fill:var(--z0)}.fig .z1{fill:var(--z1)}.fig .z2{fill:var(--z2)}.fig .z3{fill:var(--z3)}.fig .z4{fill:var(--z4)}.fig .z5{fill:var(--z5)}.fig .z6{fill:var(--z6)}.fig .z7{fill:var(--z7)}.fig .zn{fill:var(--zn)}.fig .ln{fill:none;stroke:rgb(0 0 0/.16);stroke-width:1}
 .fig text{fill:#5a5d65;font:600 12px Barlow,sans-serif}
@@ -325,10 +327,13 @@ h2.sec{font-size:28px;margin:30px 0 12px}
 </main>
 
 <style>
-.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--char);color:#a9abb2;padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs button{display:grid;justify-items:center;gap:3px;padding:8px 0 10px;min-height:64px;border:0;background:none;font-size:13px;font-weight:600;color:inherit}
-.pill{display:grid;place-items:center;width:56px;max-width:100%;height:30px;border-radius:15px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--char);color:#a9abb2}
+/* Tippfläche: ganze Spalte bis zum unteren Rand (auch unter der Gestenleiste der Android-App) und 8 px über die Leiste hinaus */
+.tabs button{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px) + var(--nb,0px));min-height:64px;border:0;background:none;font-size:13px;font-weight:600;color:inherit;transition:color .2s;touch-action:manipulation}
+.tabs button::before{content:'';position:absolute;left:0;right:0;top:-8px;height:8px}
+.pill{display:grid;place-items:center;width:56px;max-width:100%;height:30px;border-radius:15px;transition:background-color .2s}
 .tabs [aria-current=page]{color:#fff}.tabs [aria-current=page] .pill{background:rgb(155 225 93/.22);color:var(--acc)}
+.tabs .prs{color:#e3e5e9}.tabs .prs .pill{background:rgb(255 255 255/.14)}.tabs [aria-current=page].prs .pill{background:rgb(155 225 93/.36)}
 </style>
 <nav class="tabs" aria-label="Bereiche">
   <button data-act="go" data-v="home" aria-current="page"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></span>Start</button>
@@ -339,7 +344,7 @@ h2.sec{font-size:28px;margin:30px 0 12px}
 </nav>
 
 <style>
-#sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
+#sheet{position:fixed;inset:0 0 var(--nb,0px);z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
 .scrim{position:absolute;inset:0;background:rgb(0 0 0/.45);border:0;padding:0}
 .panel{position:relative;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:8px 16px 0;width:100%;max-width:760px;margin:0 auto;animation:up .22s ease-out;outline:none}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -382,7 +387,7 @@ h2.sec{font-size:28px;margin:30px 0 12px}
 </div>
 
 <style>
-#wo{position:fixed;inset:0;z-index:30;background:#111214;color:#f4f4f6;display:flex;flex-direction:column;color-scheme:dark}
+#wo{position:fixed;inset:0 0 var(--nb,0px);box-shadow:0 var(--nb,0px) 0 #111214;z-index:30;background:#111214;color:#f4f4f6;display:flex;flex-direction:column;color-scheme:dark}
 .woh{display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:56px}
 .woh .t{flex:1;text-align:center;font-weight:600}
 .woh .icb{color:#fff}
@@ -420,7 +425,7 @@ h2.sec{font-size:28px;margin:30px 0 12px}
 .sum{list-style:none;margin:0;padding:0}.sum li{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #2a2c31}.sum li.h{color:var(--acc);font-weight:700;font-size:14px;border:0;padding-bottom:0}
 #wo .rb button{border-color:#3a3d44}#wo .rr{border-color:#2a2c31}#wo .rt-prev .hpanel{margin-top:4px}
 #wo .kf div{background:#1d1f23}#wo .kf div:first-child{background:var(--acc)}#wo .kf span{color:#b5b7bd}#wo .kf div:first-child span{color:var(--on)}
-#snack{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:40;display:flex;align-items:center;gap:8px;background:#2a2c32;color:#fff;border-radius:14px;padding:4px 4px 4px 16px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgb(0 0 0/.28)}
+#snack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--nb,0px));z-index:40;display:flex;align-items:center;gap:8px;background:#2a2c32;color:#fff;border-radius:14px;padding:4px 4px 4px 16px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgb(0 0 0/.28)}
 #snack button{background:none;border:0;color:var(--acc);font-weight:700;min-height:44px;padding:0 12px}
 </style>
 <div id="wo" hidden role="dialog" aria-modal="true" aria-label="Training">
@@ -1351,6 +1356,37 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.f==='w'&&S.draft){const b=S.draft.blocks[+t.dataset.b],it=b&&b.items[+t.dataset.k];if(it)it.w=t.value}
 });
 $('#main').addEventListener('scroll',e=>{e.currentTarget._sc=1},{passive:true});
+
+/* ---------- Wischen zwischen den Bereichen ---------- */
+const VIEWS=['home','ex','plans','log','wt'];
+function swipeTo(v,d){go(v);const el=$('#v-'+v);el.classList.remove('sl','sr');void el.offsetWidth;el.classList.add(d>0?'sl':'sr');el.addEventListener('animationend',()=>el.classList.remove('sl','sr'),{once:true})}
+(()=>{
+  const m=$('#main');let g=null;
+  /* Nicht in Eingabefeldern und nicht in Leisten, die selbst waagerecht scrollen (Filter) */
+  const busy=t=>{for(let e=t;e&&e!==m;e=e.parentElement){if(e.matches('input,textarea,select,[contenteditable]'))return true;
+    if(e.scrollWidth>e.clientWidth+1){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+  const reset=(v,anim)=>{if(!v)return;if(anim){v.style.transition='transform .18s ease-out,opacity .18s ease-out';setTimeout(()=>v.style.transition='',200)}v.style.transform='';v.style.opacity=''};
+  m.addEventListener('pointerdown',e=>{
+    g=null;if(e.pointerType!=='touch'||!e.isPrimary||!$('#sheet').hidden||!$('#wo').hidden)return;
+    if(e.clientX<16||e.clientX>innerWidth-16||busy(e.target))return; /* der Rand gehört der Zurück-Geste des Handys */
+    g={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,dx:0,on:0,v:$('#v-'+S.view)}},{passive:true});
+  m.addEventListener('pointermove',e=>{
+    if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2)g.on=1;else{if(Math.abs(dy)>10)g=null;return}}
+    const i=VIEWS.indexOf(S.view),end=(dx>0&&i===0)||(dx<0&&i===VIEWS.length-1);g.dx=dx;
+    g.v.style.transform=`translateX(${(dx*(end?.12:.35)).toFixed(1)}px)`;g.v.style.opacity=end?'':String(1-Math.min(.4,Math.abs(dx)/innerWidth*.6))},{passive:true});
+  const up=e=>{
+    if(!g||e.pointerId!==g.id)return;const x=g;g=null;if(!x.on)return;
+    const i=VIEWS.indexOf(S.view),n=i+(x.dx<0?1:-1),fast=Math.abs(x.dx)>40&&Math.abs(x.dx)/Math.max(1,e.timeStamp-x.t)>.4;
+    if(e.type==='pointerup'&&n>=0&&n<VIEWS.length&&(Math.abs(x.dx)>innerWidth*.22||fast)){reset(x.v);swipeTo(VIEWS[n],x.dx<0?1:-1)}else reset(x.v,1)};
+  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
+})();
+/* Leichtes Aufhellen beim Antippen der Leiste unten, auch bei ganz kurzem Tippen sichtbar */
+$('.tabs').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){b.classList.add('prs');b._pt=performance.now()}});
+const unpress=()=>$$('.tabs .prs').forEach(b=>setTimeout(()=>b.classList.remove('prs'),Math.max(0,150-(performance.now()-(b._pt||0)))));
+addEventListener('pointerup',unpress);addEventListener('pointercancel',unpress);
+/* Android-App: Höhe der Gestenleiste, damit die Leiste unten bis an den Rand reicht */
+if(NAT&&NAT.nb)try{document.documentElement.style.setProperty('--nb',(+NAT.nb()||0)+'px')}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)ACT.close();else if(e.key==='Enter'&&e.target.id==='wt-kg'){e.preventDefault();ACT.wtsave()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(S.wo){wake();updT()}natPull();render()});
 /*<claude>*/addEventListener('claude:export',e=>{try{e.detail.setRows('#exlist',EX.map(x=>({'Übung':x.n,'Art':CAT[x.cat][0],'Ausrüstung':eqTxt(x),'Hauptmuskeln':x.p.map(m=>MGN[m]).join(', '),'Hilfsmuskeln':x.s.map(m=>MGN[m]).join(', '),'Niveau':LV[x.lv],'So geht’s':x.steps.join(' '),'Darauf achten':x.tips.join(' '),'Leichter':x.easy,'Schwerer':x.hard})))}catch(err){}});/*</claude>*/
